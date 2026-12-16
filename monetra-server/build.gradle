@@ -17,17 +17,81 @@ repositories {
 	mavenCentral()
 }
 
+ext {
+	springModulithVersion = '2.2.0'
+	springdocVersion = '3.3.0'
+	mapstructVersion = '1.6.3'
+	lombokMapstructBindingVersion = '0.2.0'
+	openPdfVersion = '4.0.1'
+	poiVersion = '6.0.1'
+	commonsCsvVersion = '1.14.1'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.modulith:spring-modulith-bom:${springModulithVersion}"
+	}
+}
+
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	// Web, REST API and validation
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-	compileOnly 'org.projectlombok:lombok'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
+
+	// Persistence: JPA, PostgreSQL, Liquibase migrations
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-liquibase'
 	runtimeOnly 'org.postgresql:postgresql'
+
+	// Security: Spring Security + JWT (Nimbus JOSE via OAuth2 resource server)
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+
+	// Modular monolith: module boundaries and event publication between modules
+	implementation 'org.springframework.modulith:spring-modulith-starter-core'
+	implementation 'org.springframework.modulith:spring-modulith-starter-jpa'
+
+	// External market data APIs (Twelve Data, Finnhub, Stooq) over HTTP
+	implementation 'org.springframework.boot:spring-boot-starter-restclient'
+
+	// Caching of fetched prices
+	implementation 'org.springframework.boot:spring-boot-starter-cache'
+	implementation 'com.github.ben-manes.caffeine:caffeine'
+
+	// Report export: PDF, XLSX, CSV (JSON via Jackson from the web starter)
+	implementation "com.github.librepdf:openpdf:${openPdfVersion}"
+	implementation "org.apache.poi:poi-ooxml:${poiVersion}"
+	implementation "org.apache.commons:commons-csv:${commonsCsvVersion}"
+
+	// Health checks and metrics
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+	// Boilerplate and mapping (Lombok must be processed before MapStruct)
+	compileOnly 'org.projectlombok:lombok'
+	implementation "org.mapstruct:mapstruct:${mapstructVersion}"
 	annotationProcessor 'org.projectlombok:lombok'
+	annotationProcessor "org.projectlombok:lombok-mapstruct-binding:${lombokMapstructBindingVersion}"
+	annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}"
+
+	// Tests
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-liquibase-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-restclient-test'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
+	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+	testImplementation 'org.testcontainers:testcontainers-postgresql'
 	testCompileOnly 'org.projectlombok:lombok'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	// Generated MapStruct mappers are Spring beans by default
+	options.compilerArgs += ['-Amapstruct.defaultComponentModel=spring']
 }
 
 tasks.named('test') {
