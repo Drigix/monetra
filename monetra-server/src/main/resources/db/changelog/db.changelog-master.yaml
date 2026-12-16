@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: changes/changelog-2026-12-16.yaml
+      relativeToChangelogFile: true

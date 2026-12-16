@@ -1,0 +1,242 @@
+databaseChangeLog:
+  # User aggregate (user module). Columns follow com.monetra.monetra.user.domain.model.User
+  - changeSet:
+      id: 2026-12-16-01-create-user-data
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: user_data
+            columns:
+              - column:
+                  name: user_data_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_user_data
+                    nullable: false
+              - column:
+                  name: username
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uc_user_data_username
+              - column:
+                  name: email
+                  type: varchar(254)
+                  constraints:
+                    nullable: true
+                    unique: true
+                    uniqueConstraintName: uc_user_data_email
+              - column:
+                  name: password_hash
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: base_currency
+                  type: varchar(3)
+                  defaultValue: PLN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: language
+                  type: varchar(2)
+                  defaultValue: PL
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  # Optimistic locking (@Version)
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: >
+              ALTER TABLE user_data
+                ADD CONSTRAINT ck_user_data_status CHECK (status IN ('ACTIVE', 'DISABLED')),
+                ADD CONSTRAINT ck_user_data_language CHECK (language IN ('PL', 'EN'))
+
+  - changeSet:
+      id: 2026-12-16-02-create-role
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: role
+            columns:
+              - column:
+                  name: role_id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_role
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uc_role_name
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: name
+                  value: USER
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: name
+                  value: ADMIN
+
+  - changeSet:
+      id: 2026-12-16-03-create-user-data-role
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: user_data_role
+            columns:
+              - column:
+                  name: user_data_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_data_role_user
+                    references: user_data(user_data_id)
+                    deleteCascade: true
+              - column:
+                  name: role_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_data_role_role
+                    references: role(role_id)
+                    deleteCascade: true
+        - addPrimaryKey:
+            tableName: user_data_role
+            columnNames: user_data_id, role_id
+            constraintName: pk_user_data_role
+
+  # Storage for RefreshTokenStore (only a SHA-256 hash of the token is kept)
+  - changeSet:
+      id: 2026-12-16-04-create-refresh-token
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: refresh_token
+            columns:
+              - column:
+                  name: refresh_token_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_refresh_token
+                    nullable: false
+              - column:
+                  name: user_data_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_refresh_token_user
+                    references: user_data(user_data_id)
+                    deleteCascade: true
+              - column:
+                  name: token_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uc_refresh_token_hash
+              - column:
+                  name: expires_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revoked_at
+                  type: timestamptz
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: refresh_token
+            indexName: ix_refresh_token_user
+            columns:
+              - column:
+                  name: user_data_id
+
+  # Spring Modulith event publication registry (spring-modulith-starter-jpa)
+  - changeSet:
+      id: 2026-12-16-05-create-event-publication
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: event_publication
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_event_publication
+                    nullable: false
+              - column:
+                  name: listener_id
+                  type: varchar(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: varchar(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: serialized_event
+                  type: varchar(4000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: publication_date
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: completion_date
+                  type: timestamptz
+              - column:
+                  name: status
+                  type: varchar(20)
+              - column:
+                  name: completion_attempts
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_resubmission_date
+                  type: timestamptz
+        - createIndex:
+            tableName: event_publication
+            indexName: ix_event_publication_incomplete
+            columns:
+              - column:
+                  name: completion_date
+              - column:
+                  name: publication_date

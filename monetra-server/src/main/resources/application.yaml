@@ -1,3 +1,44 @@
 spring:
   application:
     name: monetra
+  config:
+    # Local secrets (DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SECRET)
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  messages:
+    basename: lang/messages
+    fallback-to-system-locale: false
+
+server:
+  port: 8082
+  error:
+    # Errors are returned as ProblemDetail by GlobalExceptionHandler
+    include-stacktrace: never
+    include-message: never
+
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+
+monetra:
+  client:
+    url: http://localhost:4200
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      access-token-ttl: 15m
+      refresh-token-ttl: 7d
