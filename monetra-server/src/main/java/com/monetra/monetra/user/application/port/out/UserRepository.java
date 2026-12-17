@@ -18,4 +18,6 @@ public interface UserRepository {
     boolean existsByUsername(Username username);
 
     boolean existsByEmail(Email email);
+
+    void delete(UserId id);
 }

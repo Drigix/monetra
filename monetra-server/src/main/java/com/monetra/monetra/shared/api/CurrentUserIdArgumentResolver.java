@@ -1,5 +1,6 @@
 package com.monetra.monetra.shared.api;
 
+import com.monetra.monetra.shared.domain.exception.DomainValidationException;
 import com.monetra.monetra.shared.domain.model.UserId;
 import org.springframework.core.MethodParameter;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -35,6 +36,11 @@ public class CurrentUserIdArgumentResolver implements HandlerMethodArgumentResol
                 || authentication instanceof AnonymousAuthenticationToken) {
             throw new MissingAuthenticationException();
         }
-        return new UserId(authentication.getName());
+        try {
+            return UserId.of(authentication.getName());
+        } catch (DomainValidationException ex) {
+            // A token whose subject is not a user id is treated as not authenticated
+            throw new MissingAuthenticationException();
+        }
     }
 }

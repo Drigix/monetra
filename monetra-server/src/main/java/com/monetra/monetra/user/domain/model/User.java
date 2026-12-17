@@ -124,4 +124,20 @@ public class User {
     public Instant createdAt() {
         return createdAt;
     }
+
+    /**
+     * Aggregates are equal when they have the same identity.
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        return o instanceof User other && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
 }

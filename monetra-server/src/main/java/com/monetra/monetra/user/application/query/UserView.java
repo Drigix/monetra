@@ -21,7 +21,7 @@ public record UserView(String id,
 
     public static UserView from(User user) {
         return new UserView(
-                user.id().userId(),
+                user.id().asString(),
                 user.username().value(),
                 user.email().map(Email::value).orElse(null),
                 user.status(),
