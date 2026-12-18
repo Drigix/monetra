@@ -1,12 +1,12 @@
 package com.monetra.monetra.settlement.infrastructure.persistence.mapper;
 
-import com.monetra.monetra.settlement.domain.model.ExternalLink;
 import com.monetra.monetra.settlement.domain.model.Settlement;
 import com.monetra.monetra.settlement.domain.model.SettlementDescription;
 import com.monetra.monetra.settlement.domain.model.SettlementId;
 import com.monetra.monetra.settlement.domain.model.SettlementSeriesId;
 import com.monetra.monetra.settlement.domain.model.SettlementSource;
 import com.monetra.monetra.settlement.infrastructure.persistence.entity.SettlementEntity;
+import com.monetra.monetra.shared.domain.model.ExternalLink;
 import com.monetra.monetra.shared.domain.model.Money;
 import com.monetra.monetra.shared.domain.model.UserId;
 import org.springframework.stereotype.Component;

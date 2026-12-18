@@ -1,11 +1,11 @@
 package com.monetra.monetra.settlement.application.query;
 
-import com.monetra.monetra.settlement.domain.model.ExternalLink;
 import com.monetra.monetra.settlement.domain.model.Settlement;
 import com.monetra.monetra.settlement.domain.model.SettlementOrigin;
 import com.monetra.monetra.settlement.domain.model.SettlementSeriesId;
 import com.monetra.monetra.settlement.domain.model.SettlementType;
 import com.monetra.monetra.shared.domain.model.Currency;
+import com.monetra.monetra.shared.domain.model.ExternalLink;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;

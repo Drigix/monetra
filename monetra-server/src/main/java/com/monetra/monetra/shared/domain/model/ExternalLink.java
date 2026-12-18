@@ -1,9 +1,9 @@
-package com.monetra.monetra.settlement.domain.model;
+package com.monetra.monetra.shared.domain.model;
 
 import com.monetra.monetra.shared.domain.exception.DomainValidationException;
 
 /**
- * Optional link attached to a settlement (e.g. an invoice or a shop page), at most 300 characters.
+ * Optional link attached to a record (e.g. an invoice, a shop page or an offer), at most 300 characters.
  * Use {@link #ofNullable(String)} to turn blank input into "no link".
  */
 public record ExternalLink(String value) {
@@ -12,11 +12,11 @@ public record ExternalLink(String value) {
 
     public ExternalLink {
         if (value == null || value.isBlank()) {
-            throw new DomainValidationException("settlement.link.blank", "Link must not be blank");
+            throw new DomainValidationException("link.blank", "Link must not be blank");
         }
         value = value.trim();
         if (value.length() > MAX_LENGTH) {
-            throw new DomainValidationException("settlement.link.length",
+            throw new DomainValidationException("link.length",
                     "Link must have at most " + MAX_LENGTH + " characters");
         }
     }

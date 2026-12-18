@@ -3,6 +3,7 @@ package com.monetra.monetra.settlement.domain.model;
 import com.monetra.monetra.settlement.domain.exception.SettlementAlreadyInSeriesException;
 import com.monetra.monetra.settlement.domain.exception.SettlementAmountNotPositiveException;
 import com.monetra.monetra.settlement.domain.exception.SettlementReadOnlyException;
+import com.monetra.monetra.shared.domain.model.ExternalLink;
 import com.monetra.monetra.shared.domain.model.Money;
 import com.monetra.monetra.shared.domain.model.UserId;
 

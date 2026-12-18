@@ -12,11 +12,11 @@ import com.monetra.monetra.settlement.application.port.in.SearchSettlementsUseCa
 import com.monetra.monetra.settlement.application.port.in.UpdateScope;
 import com.monetra.monetra.settlement.application.port.in.UpdateSettlementCommand;
 import com.monetra.monetra.settlement.application.port.in.UpdateSettlementUseCase;
-import com.monetra.monetra.settlement.domain.model.ExternalLink;
 import com.monetra.monetra.settlement.domain.model.SettlementDescription;
 import com.monetra.monetra.settlement.domain.model.SettlementId;
 import com.monetra.monetra.shared.api.CurrentUserId;
 import com.monetra.monetra.shared.domain.model.Currency;
+import com.monetra.monetra.shared.domain.model.ExternalLink;
 import com.monetra.monetra.shared.domain.model.Money;
 import com.monetra.monetra.shared.domain.model.MonthRange;
 import com.monetra.monetra.shared.domain.model.UserId;

@@ -1,8 +1,8 @@
 package com.monetra.monetra.settlement.application.port.in;
 
-import com.monetra.monetra.settlement.domain.model.ExternalLink;
 import com.monetra.monetra.settlement.domain.model.SettlementDescription;
 import com.monetra.monetra.settlement.domain.model.SettlementType;
+import com.monetra.monetra.shared.domain.model.ExternalLink;
 import com.monetra.monetra.shared.domain.model.Money;
 import com.monetra.monetra.shared.domain.model.MonthRange;
 import com.monetra.monetra.shared.domain.model.UserId;
