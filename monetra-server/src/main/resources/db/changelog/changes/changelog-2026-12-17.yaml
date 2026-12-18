@@ -1,0 +1,39 @@
+databaseChangeLog:
+  # Settlement aggregate (settlement module). Columns follow com.monetra.monetra.settlement.domain.model.Settlement
+  - changeSet:
+      id: 2026-12-17-01-create-settlement
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: settlement
+            columns:
+              - column: {name: settlement_id, type: uuid, constraints: {primaryKey: true, primaryKeyName: pk_settlement, nullable: false}}
+              - column: {name: user_data_id, type: uuid, constraints: {nullable: false, foreignKeyName: fk_settlement_user_data, references: user_data(user_data_id), deleteCascade: true}}
+              - column: {name: series_id, type: uuid}
+              - column: {name: type, type: varchar(3), constraints: {nullable: false}}
+              - column: {name: period, type: date, constraints: {nullable: false}}
+              - column: {name: description, type: varchar(100), constraints: {nullable: false}}
+              - column: {name: link_url, type: varchar(300)}
+              - column: {name: amount, type: numeric(19,2), constraints: {nullable: false}}
+              - column: {name: currency, type: varchar(3), constraints: {nullable: false}}
+              - column: {name: origin, type: varchar(20), defaultValue: MANUAL, constraints: {nullable: false}}
+              - column: {name: origin_ref, type: uuid}
+              - column: {name: created_at, type: timestamptz, constraints: {nullable: false}}
+              - column: {name: updated_at, type: timestamptz, constraints: {nullable: false}}
+              - column: {name: version, type: bigint, defaultValueNumeric: 0, constraints: {nullable: false}}
+        - sql:
+            sql: >
+              ALTER TABLE settlement
+                ADD CONSTRAINT ck_settlement_type CHECK (type IN ('IN', 'OUT')),
+                ADD CONSTRAINT ck_settlement_origin CHECK (origin IN ('MANUAL', 'INVESTMENT_SALE')),
+                ADD CONSTRAINT ck_settlement_amount CHECK (amount > 0),
+                ADD CONSTRAINT ck_settlement_period CHECK (EXTRACT(DAY FROM period) = 1),
+                ADD CONSTRAINT ck_settlement_origin_ref CHECK ((origin = 'MANUAL') = (origin_ref IS NULL)),
+                ADD CONSTRAINT uc_settlement_series_period UNIQUE (series_id, period);
+              CREATE UNIQUE INDEX ux_settlement_origin_ref ON settlement (user_data_id, origin_ref) WHERE origin_ref IS NOT NULL;
+        - createIndex:
+            tableName: settlement
+            indexName: ix_settlement_user_period
+            columns:
+              - column: {name: user_data_id}
+              - column: {name: period}
