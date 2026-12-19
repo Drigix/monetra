@@ -18,6 +18,11 @@ spring:
           time_zone: UTC
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+  servlet:
+    multipart:
+      # Instrument icons are at most 256 KB; the domain checks the exact limit
+      max-file-size: 1MB
+      max-request-size: 1MB
   messages:
     basename: lang/messages
     fallback-to-system-locale: false
@@ -42,3 +47,21 @@ monetra:
       secret: ${JWT_SECRET}
       access-token-ttl: 15m
       refresh-token-ttl: 7d
+  marketdata:
+    # A fetched price is reused for this long, so a double click does not use up the provider limits
+    cache-ttl: 60s
+    timeout: 10s
+    twelve-data:
+      base-url: https://api.twelvedata.com
+      api-key: ${TWELVE_DATA_API_KEY:}
+    finnhub:
+      base-url: https://finnhub.io/api/v1
+      api-key: ${FINNHUB_API_KEY:}
+    stooq:
+      base-url: https://stooq.com
+    # Providers asked for each market, in order; a provider without an API key is skipped
+    chains:
+      GPW: [TWELVE_DATA, STOOQ]
+      DE: [TWELVE_DATA, STOOQ]
+      US: [TWELVE_DATA, FINNHUB, STOOQ]
+      CRYPTO: [TWELVE_DATA]
