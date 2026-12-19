@@ -1,0 +1,8 @@
+<div class="field">
+  @if (label) {
+    <label [attr.for]="formControl?.nativeElement?.id">
+      {{label | translate: labelParams}}
+    </label>
+  }
+  <ng-content></ng-content>
+</div>

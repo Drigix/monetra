@@ -1,0 +1,63 @@
+<app-form [formGroup]="formGroup!" (ngSubmit)="onSave()" (cancel)="onCloseDialog()">
+  <app-form-grid form-body>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText id="stockSymbol" formControlName="stockSymbol" minlength="2" maxlength="100"/>
+        <label htmlFor="stockSymbol">{{ 'stockCompanies.stockSymbol' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText id="companyName" formControlName="companyName" minlength="2" maxlength="100"/>
+        <label htmlFor="companyName">{{ 'stockCompanies.companyName' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText type="number" id="currentPrice" formControlName="currentPrice" minlength="2" maxlength="100"/>
+        <label htmlFor="currentPrice">{{ 'stockCompanies.currentPrice' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <p-select
+            formControlName="currency"
+            [options]="currencies"
+            optionLabel="value"
+            optionValue="value"
+            appendTo="body"
+          >
+           <ng-template #selectedItem let-selectedOption>
+                    <div class="flex justify-content-start align-items-center gap-2">
+                        <!-- <img [src]="selectedOption.icon" width]="15" [height]="15" [alt]="selectedOption.companyName" class="w-6 h-6"/> -->
+                        <span>{{ selectedOption.value }}</span>
+                    </div>
+                </ng-template>
+                <ng-template let-currency #item>
+                    <div class="flex items-center gap-3 py-1">
+                        <!-- <img [src]="stockCompany.icon" [width]="15" [height]="15" [alt]="stockCompany.companyName" class="w-6 h-6"/> -->
+                        <div class="flex flex-col">
+                            <span class="font-medium">{{ currency.value }}</span>
+                        </div>
+                    </div>
+                </ng-template>
+        </p-select>
+        <label htmlFor="currency">{{ 'stockCompanies.currency' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <!-- <app-form-control [styleClass]="'col-12'">
+      <p-checkbox formControlName="updateSettlementSaving" [binary]="true"></p-checkbox>
+      <label pLabel for="preview-checkbox">{{ 'stockCompanies.updateSettlementSaving' | translate }}</label>
+    </app-form-control> -->
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <app-file-upload 
+        [imageSrc]="formGroup.get('icon')?.value" 
+        [chooseLabel]="'stockCompanies.icon'"
+        (imageSrcChange)="formGroup.get('icon')?.setValue($event)">
+        </app-file-upload>
+      </p-floatlabel>
+    </app-form-control>
+  </app-form-grid>
+</app-form>
+
