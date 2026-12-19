@@ -10,6 +10,7 @@ import com.monetra.monetra.investment.domain.service.InterestCalculator;
 import com.monetra.monetra.shared.domain.exception.CurrencyMismatchException;
 import com.monetra.monetra.shared.domain.model.Currency;
 import com.monetra.monetra.shared.domain.model.ExternalLink;
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import com.monetra.monetra.shared.domain.model.Money;
 import com.monetra.monetra.shared.domain.model.UserId;
 

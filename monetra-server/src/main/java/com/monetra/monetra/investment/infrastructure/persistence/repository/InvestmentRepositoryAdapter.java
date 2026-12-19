@@ -1,11 +1,11 @@
 package com.monetra.monetra.investment.infrastructure.persistence.repository;
 
 import com.monetra.monetra.investment.application.port.out.InvestmentRepository;
-import com.monetra.monetra.investment.domain.model.InstrumentCode;
 import com.monetra.monetra.investment.domain.model.Investment;
 import com.monetra.monetra.investment.domain.model.InvestmentId;
 import com.monetra.monetra.investment.infrastructure.persistence.entity.InvestmentEntity;
 import com.monetra.monetra.investment.infrastructure.persistence.mapper.InvestmentEntityMapper;
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import com.monetra.monetra.shared.domain.model.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

@@ -1,7 +1,6 @@
 package com.monetra.monetra.investment.api.mapper;
 
 import com.monetra.monetra.investment.api.dto.ValuationFields;
-import com.monetra.monetra.investment.domain.model.InstrumentCode;
 import com.monetra.monetra.investment.domain.model.InstrumentPriceSource;
 import com.monetra.monetra.investment.domain.model.InterestRate;
 import com.monetra.monetra.investment.domain.model.InterestValuation;
@@ -16,6 +15,7 @@ import com.monetra.monetra.investment.domain.model.Valuation;
 import com.monetra.monetra.investment.domain.model.ValuationKind;
 import com.monetra.monetra.shared.domain.exception.DomainValidationException;
 import com.monetra.monetra.shared.domain.model.Currency;
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import com.monetra.monetra.shared.domain.model.Money;
 
 /**

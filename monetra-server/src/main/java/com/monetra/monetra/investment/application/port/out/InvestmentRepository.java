@@ -1,8 +1,8 @@
 package com.monetra.monetra.investment.application.port.out;
 
-import com.monetra.monetra.investment.domain.model.InstrumentCode;
 import com.monetra.monetra.investment.domain.model.Investment;
 import com.monetra.monetra.investment.domain.model.InvestmentId;
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import com.monetra.monetra.shared.domain.model.UserId;
 
 import java.time.LocalDate;

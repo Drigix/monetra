@@ -1,13 +1,13 @@
 package com.monetra.monetra.investment.api.dto;
 
 import com.monetra.monetra.investment.domain.model.CapitalizationPeriod;
-import com.monetra.monetra.investment.domain.model.InstrumentCode;
 import com.monetra.monetra.investment.domain.model.InvestmentDescription;
 import com.monetra.monetra.investment.domain.model.InvestmentType;
 import com.monetra.monetra.investment.domain.model.PriceRefreshUrl;
 import com.monetra.monetra.investment.domain.model.PriceSourceKind;
 import com.monetra.monetra.shared.domain.model.Currency;
 import com.monetra.monetra.shared.domain.model.ExternalLink;
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;

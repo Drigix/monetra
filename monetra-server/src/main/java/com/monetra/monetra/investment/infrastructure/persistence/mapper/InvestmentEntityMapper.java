@@ -1,6 +1,5 @@
 package com.monetra.monetra.investment.infrastructure.persistence.mapper;
 
-import com.monetra.monetra.investment.domain.model.InstrumentCode;
 import com.monetra.monetra.investment.domain.model.InstrumentPriceSource;
 import com.monetra.monetra.investment.domain.model.InterestRate;
 import com.monetra.monetra.investment.domain.model.InterestValuation;
@@ -19,6 +18,7 @@ import com.monetra.monetra.investment.domain.model.Valuation;
 import com.monetra.monetra.investment.infrastructure.persistence.entity.InvestmentEntity;
 import com.monetra.monetra.shared.domain.model.Currency;
 import com.monetra.monetra.shared.domain.model.ExternalLink;
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import com.monetra.monetra.shared.domain.model.Money;
 import com.monetra.monetra.shared.domain.model.UserId;
 import org.springframework.stereotype.Component;

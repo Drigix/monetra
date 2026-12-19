@@ -19,7 +19,6 @@ import com.monetra.monetra.investment.application.port.out.LinkPriceFetcher;
 import com.monetra.monetra.investment.application.query.InvestmentSaleView;
 import com.monetra.monetra.investment.application.query.InvestmentView;
 import com.monetra.monetra.investment.domain.exception.InvestmentNotFoundException;
-import com.monetra.monetra.investment.domain.model.InstrumentCode;
 import com.monetra.monetra.investment.domain.model.Investment;
 import com.monetra.monetra.investment.domain.model.InvestmentId;
 import com.monetra.monetra.investment.domain.model.InvestmentSale;
@@ -28,8 +27,11 @@ import com.monetra.monetra.investment.domain.model.MarketValuation;
 import com.monetra.monetra.investment.domain.model.PriceQuote;
 import com.monetra.monetra.investment.domain.model.UnitPrice;
 import com.monetra.monetra.shared.domain.exception.DomainException;
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import com.monetra.monetra.shared.domain.model.UserId;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -60,6 +62,8 @@ public class InvestmentCommandService implements OpenInvestmentUseCase,
         RefreshLinkPricesUseCase,
         ApplyInstrumentPriceUseCase,
         DetachInstrumentUseCase {
+
+    private static final Logger log = LoggerFactory.getLogger(InvestmentCommandService.class);
 
     private final InvestmentRepository investmentRepository;
     private final InvestmentSaleRepository saleRepository;
@@ -145,9 +149,23 @@ public class InvestmentCommandService implements OpenInvestmentUseCase,
         PriceQuote quote = new PriceQuote(command.unitPrice(), command.quotedAt());
         List<Investment> updated = investmentRepository.findAllByInstrument(command.ownerId(), command.code())
                 .stream()
+                .filter(investment -> isInPriceCurrency(investment, quote))
                 .filter(investment -> investment.applyInstrumentPrice(command.code(), quote, now))
                 .toList();
         return investmentRepository.saveAll(updated).stream().map(this::view).toList();
+    }
+
+    /**
+     * Prices are not converted: an investment in another currency than the instrument keeps its price.
+     * Skipping it (instead of failing) keeps the listener from being retried forever.
+     */
+    private static boolean isInPriceCurrency(Investment investment, PriceQuote quote) {
+        if (investment.currency() == quote.currency()) {
+            return true;
+        }
+        log.warn("Skipped price {} of instrument for investment {} in {}", quote.unitPrice(), investment.id(),
+                investment.currency());
+        return false;
     }
 
     @Override

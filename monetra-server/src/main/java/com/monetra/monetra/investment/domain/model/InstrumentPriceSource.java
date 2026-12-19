@@ -1,5 +1,7 @@
 package com.monetra.monetra.investment.domain.model;
 
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
+
 import java.util.Objects;
 
 /**

@@ -1,6 +1,6 @@
 package com.monetra.monetra.investment.application.port.in;
 
-import com.monetra.monetra.investment.domain.model.InstrumentCode;
+import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import com.monetra.monetra.shared.domain.model.UserId;
 
 /**
