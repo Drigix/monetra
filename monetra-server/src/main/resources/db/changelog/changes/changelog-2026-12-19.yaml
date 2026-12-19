@@ -1,0 +1,54 @@
+databaseChangeLog:
+  # Instrument aggregate (marketdata module, the old stock-company). Columns follow
+  # com.monetra.monetra.marketdata.domain.model.Instrument. The code is unique per user: investments point to it by code.
+  - changeSet:
+      id: 2026-12-19-01-create-instrument
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: instrument
+            columns:
+              - column: {name: instrument_id, type: uuid, constraints: {primaryKey: true, primaryKeyName: pk_instrument, nullable: false}}
+              - column: {name: user_data_id, type: uuid, constraints: {nullable: false, foreignKeyName: fk_instrument_user_data, references: user_data(user_data_id), deleteCascade: true}}
+              - column: {name: market, type: varchar(10), constraints: {nullable: false}}
+              - column: {name: code, type: varchar(20), constraints: {nullable: false}}
+              - column: {name: name, type: varchar(100), constraints: {nullable: false}}
+              - column: {name: price, type: "numeric(25,8)", constraints: {nullable: false}}
+              - column: {name: currency, type: varchar(3), constraints: {nullable: false}}
+              - column: {name: quoted_at, type: timestamptz, constraints: {nullable: false}}
+              - column: {name: price_origin, type: varchar(20), constraints: {nullable: false}}
+              - column: {name: icon_content_type, type: varchar(10)}
+              - column: {name: icon_uploaded_at, type: timestamptz}
+              - column: {name: created_at, type: timestamptz, constraints: {nullable: false}}
+              - column: {name: updated_at, type: timestamptz, constraints: {nullable: false}}
+              - column: {name: version, type: bigint, defaultValueNumeric: 0, constraints: {nullable: false}}
+        - addUniqueConstraint:
+            tableName: instrument
+            constraintName: uq_instrument_user_code
+            columnNames: user_data_id, code
+        - sql:
+            sql: >
+              ALTER TABLE instrument
+                ADD CONSTRAINT ck_instrument_market CHECK (market IN ('GPW', 'DE', 'US', 'CRYPTO')),
+                ADD CONSTRAINT ck_instrument_currency CHECK (currency IN ('PLN', 'USD', 'EUR')),
+                ADD CONSTRAINT ck_instrument_price CHECK (price > 0),
+                ADD CONSTRAINT ck_instrument_price_origin CHECK (price_origin IN ('MANUAL', 'TWELVE_DATA', 'FINNHUB', 'STOOQ')),
+                ADD CONSTRAINT ck_instrument_icon_content_type CHECK (icon_content_type IN ('PNG', 'JPEG', 'WEBP')),
+                ADD CONSTRAINT ck_instrument_icon CHECK ((icon_content_type IS NULL) = (icon_uploaded_at IS NULL));
+
+  # Icon file of an instrument (company logo, at most 256 KB), kept apart so lists do not load the bytes.
+  - changeSet:
+      id: 2026-12-19-02-create-instrument-icon
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: instrument_icon
+            columns:
+              - column: {name: instrument_id, type: uuid, constraints: {primaryKey: true, primaryKeyName: pk_instrument_icon, nullable: false, foreignKeyName: fk_instrument_icon_instrument, references: instrument(instrument_id), deleteCascade: true}}
+              - column: {name: content_type, type: varchar(10), constraints: {nullable: false}}
+              - column: {name: content, type: bytea, constraints: {nullable: false}}
+        - sql:
+            sql: >
+              ALTER TABLE instrument_icon
+                ADD CONSTRAINT ck_instrument_icon_content_type CHECK (content_type IN ('PNG', 'JPEG', 'WEBP')),
+                ADD CONSTRAINT ck_instrument_icon_size CHECK (octet_length(content) BETWEEN 1 AND 262144);
