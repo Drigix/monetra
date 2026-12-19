@@ -1,0 +1,103 @@
+databaseChangeLog:
+  # Investment aggregate (investment module). Columns follow com.monetra.monetra.investment.domain.model.Investment.
+  # One table for all types: columns of other valuation kinds stay NULL, CHECK constraints keep each row consistent.
+  - changeSet:
+      id: 2026-12-18-01-create-investment
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: investment
+            columns:
+              - column: {name: investment_id, type: uuid, constraints: {primaryKey: true, primaryKeyName: pk_investment, nullable: false}}
+              - column: {name: user_data_id, type: uuid, constraints: {nullable: false, foreignKeyName: fk_investment_user_data, references: user_data(user_data_id), deleteCascade: true}}
+              - column: {name: type, type: varchar(10), constraints: {nullable: false}}
+              - column: {name: description, type: varchar(100), constraints: {nullable: false}}
+              - column: {name: link_url, type: varchar(300)}
+              - column: {name: purchase_date, type: date, constraints: {nullable: false}}
+              - column: {name: currency, type: varchar(3), constraints: {nullable: false}}
+              # Valuation.purchaseValue(): market purchase value, interest principal or nominal cash amount
+              - column: {name: purchase_value, type: "numeric(19,2)", constraints: {nullable: false}}
+              # MarketValuation (STOCK, CRYPTO, GOLD, SILVER)
+              - column: {name: average_purchase_price, type: "numeric(25,8)"}
+              - column: {name: price_source, type: varchar(10)}
+              - column: {name: instrument_code, type: varchar(20)}
+              - column: {name: price_refresh_url, type: varchar(300)}
+              - column: {name: last_unit_price, type: "numeric(25,8)"}
+              - column: {name: last_quoted_at, type: timestamptz}
+              # InterestValuation (BONDS, DEPOSIT)
+              - column: {name: annual_rate, type: "numeric(7,4)"}
+              - column: {name: capitalization, type: varchar(20)}
+              - column: {name: maturity_date, type: date}
+              - column: {name: created_at, type: timestamptz, constraints: {nullable: false}}
+              - column: {name: updated_at, type: timestamptz, constraints: {nullable: false}}
+              - column: {name: version, type: bigint, defaultValueNumeric: 0, constraints: {nullable: false}}
+        - sql:
+            sql: >
+              ALTER TABLE investment
+                ADD CONSTRAINT ck_investment_type CHECK (type IN ('STOCK', 'CRYPTO', 'GOLD', 'SILVER', 'BONDS', 'DEPOSIT', 'NONE')),
+                ADD CONSTRAINT ck_investment_currency CHECK (currency IN ('PLN', 'USD', 'EUR')),
+                ADD CONSTRAINT ck_investment_purchase_value CHECK (purchase_value > 0),
+                ADD CONSTRAINT ck_investment_price_source CHECK (price_source IN ('INSTRUMENT', 'LINK', 'MANUAL')),
+                ADD CONSTRAINT ck_investment_capitalization CHECK (capitalization IN ('MONTHLY', 'QUARTERLY', 'SEMI_ANNUAL', 'ANNUAL', 'AT_MATURITY')),
+                ADD CONSTRAINT ck_investment_average_price CHECK (average_purchase_price > 0),
+                ADD CONSTRAINT ck_investment_last_unit_price CHECK (last_unit_price > 0),
+                ADD CONSTRAINT ck_investment_annual_rate CHECK (annual_rate BETWEEN 0 AND 100),
+                ADD CONSTRAINT ck_investment_maturity CHECK (maturity_date > purchase_date),
+                ADD CONSTRAINT ck_investment_market_columns CHECK (
+                  CASE WHEN type IN ('STOCK', 'CRYPTO', 'GOLD', 'SILVER')
+                    THEN average_purchase_price IS NOT NULL AND price_source IS NOT NULL
+                    ELSE average_purchase_price IS NULL AND price_source IS NULL AND instrument_code IS NULL
+                         AND price_refresh_url IS NULL AND last_unit_price IS NULL AND last_quoted_at IS NULL
+                  END),
+                ADD CONSTRAINT ck_investment_interest_columns CHECK (
+                  CASE WHEN type IN ('BONDS', 'DEPOSIT')
+                    THEN annual_rate IS NOT NULL AND capitalization IS NOT NULL AND maturity_date IS NOT NULL
+                    ELSE annual_rate IS NULL AND capitalization IS NULL AND maturity_date IS NULL
+                  END),
+                ADD CONSTRAINT ck_investment_link_source CHECK (NOT (type IN ('STOCK', 'CRYPTO') AND price_source = 'LINK')),
+                ADD CONSTRAINT ck_investment_instrument_code CHECK (COALESCE(price_source = 'INSTRUMENT', false) = (instrument_code IS NOT NULL)),
+                ADD CONSTRAINT ck_investment_refresh_url CHECK (COALESCE(price_source = 'LINK', false) = (price_refresh_url IS NOT NULL)),
+                ADD CONSTRAINT ck_investment_quote CHECK ((last_unit_price IS NULL) = (last_quoted_at IS NULL));
+              CREATE INDEX ix_investment_user_instrument ON investment (user_data_id, instrument_code) WHERE instrument_code IS NOT NULL;
+        - createIndex:
+            tableName: investment
+            indexName: ix_investment_user
+            columns:
+              - column: {name: user_data_id}
+
+  # InvestmentSale (old SoldInvestment). Read-only history: the investment row is deleted after the sale,
+  # so investment_id is a plain reference without a foreign key.
+  - changeSet:
+      id: 2026-12-18-02-create-investment-sale
+      author: Drigix
+      changes:
+        - createTable:
+            tableName: investment_sale
+            columns:
+              - column: {name: investment_sale_id, type: uuid, constraints: {primaryKey: true, primaryKeyName: pk_investment_sale, nullable: false}}
+              - column: {name: user_data_id, type: uuid, constraints: {nullable: false, foreignKeyName: fk_investment_sale_user_data, references: user_data(user_data_id), deleteCascade: true}}
+              - column: {name: investment_id, type: uuid, constraints: {nullable: false}}
+              - column: {name: type, type: varchar(10), constraints: {nullable: false}}
+              - column: {name: description, type: varchar(100), constraints: {nullable: false}}
+              - column: {name: link_url, type: varchar(300)}
+              - column: {name: purchase_date, type: date, constraints: {nullable: false}}
+              - column: {name: sale_date, type: date, constraints: {nullable: false}}
+              - column: {name: purchase_value, type: "numeric(19,2)", constraints: {nullable: false}}
+              - column: {name: sale_value, type: "numeric(19,2)", constraints: {nullable: false}}
+              - column: {name: currency, type: varchar(3), constraints: {nullable: false}}
+              - column: {name: created_at, type: timestamptz, constraints: {nullable: false}}
+        - sql:
+            sql: >
+              ALTER TABLE investment_sale
+                ADD CONSTRAINT ck_investment_sale_type CHECK (type IN ('STOCK', 'CRYPTO', 'GOLD', 'SILVER')),
+                ADD CONSTRAINT ck_investment_sale_currency CHECK (currency IN ('PLN', 'USD', 'EUR')),
+                ADD CONSTRAINT ck_investment_sale_purchase_value CHECK (purchase_value > 0),
+                ADD CONSTRAINT ck_investment_sale_sale_value CHECK (sale_value >= 0),
+                ADD CONSTRAINT ck_investment_sale_dates CHECK (sale_date >= purchase_date),
+                ADD CONSTRAINT uc_investment_sale_investment UNIQUE (investment_id);
+        - createIndex:
+            tableName: investment_sale
+            indexName: ix_investment_sale_user_sale_date
+            columns:
+              - column: {name: user_data_id}
+              - column: {name: sale_date}
