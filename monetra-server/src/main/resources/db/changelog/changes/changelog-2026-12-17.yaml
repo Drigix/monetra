@@ -14,7 +14,7 @@ databaseChangeLog:
               - column: {name: period, type: date, constraints: {nullable: false}}
               - column: {name: description, type: varchar(100), constraints: {nullable: false}}
               - column: {name: link_url, type: varchar(300)}
-              - column: {name: amount, type: numeric(19,2), constraints: {nullable: false}}
+              - column: {name: amount, type: "numeric(19,2)", constraints: {nullable: false}}
               - column: {name: currency, type: varchar(3), constraints: {nullable: false}}
               - column: {name: origin, type: varchar(20), defaultValue: MANUAL, constraints: {nullable: false}}
               - column: {name: origin_ref, type: uuid}

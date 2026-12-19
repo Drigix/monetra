@@ -40,8 +40,7 @@ import java.time.YearMonth;
 import java.util.List;
 
 /**
- * Incomes and expenses of the signed-in user. Paths follow the old NestJS {@code SettlementController};
- * chart and summary endpoints will be added with the grouped queries.
+ * Settlements of the current user (the old {@code /api/settlement}). Dates use {@code yyyy-MM-dd}.
  */
 @RestController
 @RequestMapping("/api/settlement")
