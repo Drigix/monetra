@@ -1,16 +1,15 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { NewSettlementSaving, SettlementSaving } from '@entities/settlement-saving.model';
-import { Settlement } from '@entities/settlement.model';
 import { ButtonClickType } from '@entities/types/button-click.types';
 import { PriceType } from '@entities/types/price.types';
 import { SettlementSavingService } from '@services/settlement-saving.service';
-import { SettlementsService } from '@services/settlement.service';
 import { DateUtil } from '@shared/date/date.util';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ConfirmationService, MessageService } from "primeng/api";
 import { TranslateService } from "@ngx-translate/core";
-import { StockCompany } from '@entities/stock-company.model';
+import { Instrument } from '@entities/instrument.model';
+import { InstrumentType } from '@entities/enums/instrument-type.enum';
 import { MarketDataService } from '@services/market-data.service';
 import { StringUtils } from '@shared/utils/string.utils';
 import { SAVING_TYPE_LIST } from 'src/app/models/constans/saving-type.const';
@@ -29,7 +28,7 @@ export class SettlementSavingDialogComponent implements OnInit {
   priceType?: PriceType;
   dialogType?: ButtonClickType;
   savingTypes: DropdownItem[] = SAVING_TYPE_LIST;
-  stockCompanies: StockCompany[] = [];
+  stockCompanies: Instrument[] = [];
   isStockChoose = false;
   isCryptoChoose = false;
   isSellActionChoose = false;
@@ -193,9 +192,9 @@ export class SettlementSavingDialogComponent implements OnInit {
   onStockSymbolChange(): void {
     if (StringUtils.isEmpty(this.formGroup.get('description')?.getRawValue())) {
       const stockSymbol = this.formGroup.get('stockSymbol')?.getRawValue();
-      const stockComapny = stockSymbol !== null ? this.stockCompanies.find(s => stockSymbol === s.stockSymbol) : null;
+      const stockComapny = stockSymbol !== null ? this.stockCompanies.find(s => stockSymbol === s.code) : null;
       if (stockComapny) {
-        this.formGroup.get('description')?.setValue(stockComapny.companyName);
+        this.formGroup.get('description')?.setValue(stockComapny.name);
       }
     }
   }
@@ -223,7 +222,7 @@ export class SettlementSavingDialogComponent implements OnInit {
   }
 
   private loadStockCompanies(): void {
-    this.marketDataService.getStockCompanies().subscribe({
+    this.marketDataService.getInstruments(InstrumentType.STOCK).subscribe({
       next: (res) => {
         this.stockCompanies = res;
       },

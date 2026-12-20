@@ -116,17 +116,33 @@
     }
   },
   "stockCompanies": {
-    "stockSymbol": "Symbol giełdowy",
-    "companyName": "Nazwa spółki",
-    "currentPrice": "Aktualna cena",
+    "market": "Rynek",
+    "code": "Symbol (ticker)",
+    "name": "Nazwa",
+    "price": "Aktualna cena",
     "currency": "Waluta",
     "icon": "Ikona",
-    "updateSettlementSaving": "Aktualizuj inwestycje powiązane z tą spółką podczas edycji ręcznej",
+    "removeIcon": "Usuń ikonę",
+    "iconHint": "PNG, JPEG lub WEBP, maksymalnie 256 KB",
     "addStockCompany": "Utwórz nową spółkę giełdową",
     "editStockCompany": "Edytuj spółkę giełdową",
+    "markets": {
+      "GPW": "GPW (Warszawa)",
+      "DE": "Niemcy (XETRA)",
+      "US": "USA",
+      "CRYPTO": "Kryptowaluty"
+    },
+    "priceOrigins": {
+      "MANUAL": "Cena ręczna",
+      "TWELVE_DATA": "Twelve Data",
+      "FINNHUB": "Finnhub",
+      "STOOQ": "Stooq",
+      "YAHOO_FINANCE": "Yahoo Finance"
+    },
     "messages": {
       "updatePriceSuccess": "Cena spółki została zaktualizowana",
-      "refreshPriceSuccess": "Cena spółki została zaaktualizowana"
+      "refreshPriceSuccess": "Cena spółki została zaaktualizowana",
+      "refreshPriceFailed": "Nie udało się pobrać aktualnej ceny części instrumentów"
     }
   }
 }

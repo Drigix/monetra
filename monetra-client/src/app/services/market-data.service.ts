@@ -1,41 +1,69 @@
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { SERVER_URL } from "@config/url.const";
-import { StockCompany } from "@entities/stock-company.model";
+import { InstrumentType } from "@entities/enums/instrument-type.enum";
+import {
+    CreateInstrumentRequest,
+    Instrument,
+    RefreshInstrumentPricesResponse,
+    UpdateInstrumentRequest
+} from "@entities/instrument.model";
 import { Observable } from "rxjs";
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class MarketDataService {
-   
-    private resourceUrl = SERVER_URL + 'market-data';
-   
+
+    private resourceUrl = SERVER_URL + 'instrument';
+
     constructor(private http: HttpClient) { }
 
-    createStockCompany(stockCompany: StockCompany): Observable<StockCompany> {
-        return this.http.post<StockCompany>(`${this.resourceUrl}/stock-company`, stockCompany);
+    getInstruments(type?: InstrumentType): Observable<Instrument[]> {
+        const params = type ? new HttpParams().set('type', type) : undefined;
+        return this.http.get<Instrument[]>(this.resourceUrl, { params });
     }
 
-    updateStockCompany(stockCompany: StockCompany): Observable<StockCompany> {
-        return this.http.put<StockCompany>(`${this.resourceUrl}/stock-company`, stockCompany);
+    getInstrument(id: string): Observable<Instrument> {
+        return this.http.get<Instrument>(`${this.resourceUrl}/${id}`);
     }
 
-    deleteStockCompany(stockSymbol: string): Observable<void> {
-        return this.http.delete<void>(`${this.resourceUrl}/stock-company/${stockSymbol}`);
+    createInstrument(request: CreateInstrumentRequest): Observable<Instrument> {
+        return this.http.post<Instrument>(this.resourceUrl, request);
     }
 
-    getStockCompanies(): Observable<StockCompany[]> {
-        return this.http.get<StockCompany[]>(`${this.resourceUrl}/stock-company/all`);
+    updateInstrument(id: string, request: UpdateInstrumentRequest): Observable<Instrument> {
+        return this.http.put<Instrument>(`${this.resourceUrl}/${id}`, request);
     }
 
-    getStockPrices(symbol: string): Observable<any> {
-        return this.http.get(`${this.resourceUrl}/stock-price/${symbol}`);
+    deleteInstrument(id: string): Observable<void> {
+        return this.http.delete<void>(`${this.resourceUrl}/${id}`);
     }
 
-    updateStockCompanyPrice(symbol: string): Observable<StockCompany> {
-        return this.http.put(`${this.resourceUrl}/stock-price/${symbol}`, {});
+    refreshPrices(ids: string[]): Observable<RefreshInstrumentPricesResponse> {
+        return this.http.post<RefreshInstrumentPricesResponse>(`${this.resourceUrl}/refresh-prices`, { ids });
     }
 
-    updateAllStockCompanyPrices(): Observable<StockCompany[]> {
-        return this.http.put<StockCompany[]>(`${this.resourceUrl}/stock-prices/all`, {});
+    uploadIcon(id: string, file: File): Observable<Instrument> {
+        const formData = new FormData();
+        formData.append('file', file);
+        return this.http.put<Instrument>(`${this.resourceUrl}/${id}/icon`, formData);
+    }
+
+    removeIcon(id: string): Observable<Instrument> {
+        return this.http.delete<Instrument>(`${this.resourceUrl}/${id}/icon`);
+    }
+
+    /**
+     * Loads the icon through HttpClient, so that the Authorization header is sent (a plain img src would not send it).
+     * @param iconUrl iconUrl of the instrument, e.g. /api/instrument/{id}/icon?v=...
+     */
+    getIcon(iconUrl: string): Observable<Blob> {
+        return this.http.get(this.resolveIconUrl(iconUrl), { responseType: 'blob' });
+    }
+
+    private resolveIconUrl(iconUrl: string): string {
+        if (/^https?:\/\//.test(iconUrl)) {
+            return iconUrl;
+        }
+        return SERVER_URL + iconUrl.replace(/^\/?(api\/)?/, '');
     }
 }

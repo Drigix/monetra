@@ -41,8 +41,10 @@ import { DataViewModule } from 'primeng/dataview';
 import { CustomStockCompanyDataViewComponent } from './custom-stock-company-data-view/custom-stock-company-data-view.component';
 import { FileUploadModule } from 'primeng/fileupload';
 import { FileUploadComponent } from './file-upload/file-upload.component';
+import { InstrumentIconComponent } from './instrument-icon/instrument-icon.component';
 import { PasswordModule } from 'primeng/password';
 import { CheckboxModule } from 'primeng/checkbox';
+import { TagModule } from 'primeng/tag';
 
 @NgModule({
   imports: [
@@ -75,7 +77,8 @@ import { CheckboxModule } from 'primeng/checkbox';
     DataViewModule,
     FileUploadModule,
     PasswordModule,
-    CheckboxModule
+    CheckboxModule,
+    TagModule
   ],
   exports: [
     CommonModule,
@@ -115,8 +118,10 @@ import { CheckboxModule } from 'primeng/checkbox';
     DataViewModule,
     CustomStockCompanyDataViewComponent,
     FileUploadComponent,
+    InstrumentIconComponent,
     PasswordModule,
-    CheckboxModule
+    CheckboxModule,
+    TagModule
   ],
   declarations: [
     DateChangerComponent,
@@ -130,7 +135,8 @@ import { CheckboxModule } from 'primeng/checkbox';
     ProfitLineChartComponent,
     DataExtractorSelectComponent,
     CustomStockCompanyDataViewComponent,
-    FileUploadComponent
+    FileUploadComponent,
+    InstrumentIconComponent
   ],
   providers: [
     DialogService,
