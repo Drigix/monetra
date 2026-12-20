@@ -28,7 +28,7 @@ spring:
     fallback-to-system-locale: false
 
 server:
-  port: 8082
+  port: 8080
   error:
     # Errors are returned as ProblemDetail by GlobalExceptionHandler
     include-stacktrace: never

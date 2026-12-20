@@ -1,0 +1,48 @@
+<app-form [formGroup]="formGroup!" (ngSubmit)="onSave()" (cancel)="onCloseDialog()">
+  <app-form-grid form-body>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText id="description" formControlName="description" minlength="2" maxlength="100"/>
+        <label htmlFor="description">{{ 'settlement.description' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText id="linkUrl" formControlName="linkUrl" minlength="10" maxlength="300"/>
+        <label htmlFor="linkUrl">{{ 'settlement.linkUrl' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText type="number" id="price" formControlName="price" minlength="2" maxlength="100"/>
+        <label htmlFor="price">{{ 'settlement.price' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <p-date-picker formControlName="date" view="month" dateFormat="mm/yy" appendTo="body" />
+        <label htmlFor="date">{{ 'settlement.date' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <p-date-picker formControlName="dateTo" view="month" dateFormat="mm/yy" appendTo="body" />
+        <label htmlFor="dateTo">{{ 'settlement.toDate' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    @if (dialogType === 'add') {
+      <app-form-control [styleClass]="'col-12'">
+        <div class="button_wrapper_text">
+          <p-button
+            styleClass="ui-button_size_125"
+            icon="pi pi-plus"
+            type="button"
+            [label]="'global.buttons.addAnother' | translate"
+            (onClick)="onAddAnotherClicked()"
+          ></p-button>
+        </div>
+      </app-form-control>
+    }
+  </app-form-grid>
+</app-form>
+

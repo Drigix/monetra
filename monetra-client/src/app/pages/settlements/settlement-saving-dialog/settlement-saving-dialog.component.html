@@ -1,0 +1,145 @@
+<app-form [formGroup]="formGroup!" [cancelIcon]="isSellActionChoose ? 'pi pi-arrow-left' : 'pi pi-times'"
+  (ngSubmit)="onSave()" (cancel)="onCloseDialog()">
+  @if (!isSellActionChoose) {
+  <app-form-grid form-body>
+    <app-form-control [styleClass]="'col-12'">
+      <span class="p-float-label">
+        <p-floatlabel>
+          <input pInputText id="description" formControlName="description" minlength="2" maxlength="100" />
+          <label htmlFor="description">{{ 'settlement.description' | translate }}</label>
+        </p-floatlabel>
+      </span>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <p-select formControlName="savingType" [options]="savingTypes" optionLabel="name" optionValue="value"
+          appendTo="body" (onChange)="onSavingTypeChange($event.value)">
+        </p-select>
+        <label htmlFor="savingType">{{ 'settlement.savingType' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    @if (isStockChoose) {
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <p-select formControlName="stockSymbol" [options]="stockCompanies" optionLabel="companyName"
+          optionValue="stockSymbol" appendTo="body" (onChange)="onStockSymbolChange()">
+          <ng-template #selectedItem let-selectedOption>
+            <div class="flex justify-content-start align-items-center gap-2">
+              <img [src]="selectedOption.icon" width]="15" [height]="15" [alt]="selectedOption.companyName"
+                class="w-6 h-6" />
+              <span>{{ selectedOption.companyName }}</span>
+            </div>
+          </ng-template>
+          <ng-template let-stockCompany #item>
+            <div class="flex items-center gap-3 py-1">
+              <img [src]="stockCompany.icon" [width]="15" [height]="15" [alt]="stockCompany.companyName"
+                class="w-6 h-6" />
+              <div class="flex flex-col">
+                <span class="font-medium">{{ stockCompany.companyName }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-select>
+
+        <label htmlFor="stockSymbol">{{ 'settlement.stockSymbol' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    }
+    @if (!isCryptoChoose) {
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText id="linkUrl" formControlName="linkUrl" minlength="10" maxlength="300" />
+        <label htmlFor="linkUrl">{{ 'settlement.linkUrl' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    }
+    @if (!isCryptoChoose) {
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText id="refreshPriceUrl" formControlName="refreshPriceUrl" minlength="10" maxlength="500" />
+        <label htmlFor="refreshPriceUrl">{{ 'settlement.refreshPriceUrl' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    }
+    <app-form-control [styleClass]="'col-4'">
+      <p-floatlabel>
+        <input pInputText type="number" id="price" formControlName="price" minlength="2" maxlength="100" />
+        <label htmlFor="price">{{ 'settlement.price' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    @if (isStockChoose || isCryptoChoose) {
+    <app-form-control [styleClass]="'col-4'">
+      <p-floatlabel>
+        <input pInputText type="number" id="stockBuyPriceAverage" formControlName="stockBuyPriceAverage" minlength="2"
+          maxlength="100" />
+        <label htmlFor="stockBuyPriceAverage">{{ 'settlement.stockBuyPriceAverage' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-4'">
+      <p-floatlabel>
+        <input pInputText type="number" id="currentPrice" formControlName="currentPrice" minlength="2"
+          maxlength="100" />
+        <label htmlFor="price">{{ 'settlement.currentPrice' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    }
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <input pInputText type="number" id="amount" formControlName="amount" minlength="2" maxlength="100" />
+        <label htmlFor="amount">{{ 'settlement.amount' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <p-date-picker formControlName="date" view="month" dateFormat="mm/yy" appendTo="body" />
+        <label htmlFor="date">{{ 'settlement.date' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    @if (!isCryptoChoose && !isStockChoose) {
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <p-date-picker formControlName="dateTo" view="month" dateFormat="mm/yy" appendTo="body" />
+        <label htmlFor="dateTo">{{ 'settlement.toDate' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    }
+    @if (!isCryptoChoose && !isStockChoose) {
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <p-inputNumber mode="decimal" [minFractionDigits]="2" formControlName="percent" suffix="%"
+          [min]="0"></p-inputNumber>
+        <label htmlFor="percent">{{ 'settlement.percent' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <p-inputNumber formControlName="percentPeriod" [min]="0" />
+        <label htmlFor="percentPeriod">{{ 'settlement.percentPeriod' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    }
+    @if (dialogType === 'edit') {
+    <app-form-control [styleClass]="'col-12 sell-button flex justify-content-end'">
+      <p-button styleClass="ui-button_size_150" [label]="'global.buttons.sell' | translate" icon="pi pi-wallet"
+        (onClick)="onSellButtonClick()"></p-button>
+    </app-form-control>
+    }
+    @if (!isCryptoChoose && dialogType === 'edit' && !!formGroup.get('refreshPriceUrl')?.getRawValue()) {
+    <app-form-control [styleClass]="'col-12 sell-button flex justify-content-end'">
+      <p-button styleClass="ui-button_size_150" [label]="'global.buttons.refreshPrice' | translate" icon="pi pi-refresh"
+        (onClick)="onRefreshPriceClick()"></p-button>
+    </app-form-control>
+    }
+  </app-form-grid>
+  }
+  @if (isSellActionChoose) {
+  <app-form-grid form-body>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <p-date-picker formControlName="sellDate" view="month" dateFormat="mm/yy" appendTo="body" />
+        <label htmlFor="dateTo">{{ 'settlement.sellDate' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+  </app-form-grid>
+  }
+</app-form>

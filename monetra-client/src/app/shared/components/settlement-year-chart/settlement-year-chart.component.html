@@ -1,0 +1,25 @@
+<div class="summarize-diagram">
+  <p-chart type="bar" [data]="data" [options]="options" />
+</div>
+<div class="summarize-prizes flex justify-content-center align-items-center text-3xl font-bold pt-4">
+  <span [ngClass]="investment ? 'summarize-prize-buy' : 'summarize-prize-in'" class="mx-2 p-3">
+     @if (investment) {
+       {{summarizePrizesLeft | currency:'PLN':'symbol-narrow': '2.0'}}
+     } @else {
+       +{{summarizePrizesLeft | currency:'PLN':'symbol-narrow': '2.0'}}
+     }
+  </span>
+  <span [ngClass]="investment ? 'summarize-prize-in' : 'summarize-prize-out'" class="mx-2 p-3">
+    @if (investment) {
+      {{summarizePrizesRight | currency:'PLN':'symbol-narrow': '2.0'}}
+    } @else {
+        -{{summarizePrizesRight | currency:'PLN':'symbol-narrow': '2.0'}}
+    }
+  </span>
+  @if (showSoldInvestmentButton) {
+    <p-button [ngClass]="'ui-button_size_175'" [label]="'global.buttons.soldStock' | translate" (onClick)="onActionButtonClicked('sold-stock')"></p-button>
+  }
+  @if (showCompareYearsButton) {
+    <p-button [ngClass]="'ui-button_size_175'" [label]="'global.buttons.compareYears' | translate" (onClick)="onActionButtonClicked('compare-years')"></p-button>
+  }
+</div>

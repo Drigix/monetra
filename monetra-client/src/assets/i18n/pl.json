@@ -1,0 +1,123 @@
+{
+  "global": {
+    "buttons": {
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "sell": "Sprzedaj",
+      "soldStock": "Sprzedane akcje",
+      "addAnother": "Dodaj następne",
+      "refreshPrice": "Odśwież cenę",
+      "extractData": "Pobierz dane do pliku",
+      "chooseDateRange": "Wybierz zakres dat",
+      "addNewStockCompany": "Dodaj nową spółkę giełdową",
+      "login": "Zaloguj się",
+      "refreshAllStockPrices": "Odśwież wszystkie ceny spółek giełdowych",
+      "compareYears": "Porównaj lata"
+    },
+    "header": {
+      "addSettlementInHeader": "Nowy przychód",
+      "editSettlementInHeader": "Edycja przychodu",
+      "addSettlementOutHeader": "Nowy wydatek",
+      "editSettlementOutHeader": "Edycja wydatku",
+      "addSettlementSaveHeader": "Nowa inwestycja",
+      "editSettlementSaveHeader": "Edycja inwestycji",
+      "confirm": "Potwierdzenie",
+      "soldStock": "Sprzedane akcje",
+      "unrealizedProfit": "Aktualny niezrealizowany profit",
+      "settlementCompareYears": "Porównanie rozliczeń z różnych lat"
+    },
+    "messages": {
+      "success": "Sukces",
+      "error": "Błąd",
+      "errorDetails": "Wystąpił błąd podczas przetwarzania zapytania."
+    },
+    "questions": {
+      "deleteConfirmation": "Czy na pewno chcesz usunąć dany element?"
+    }
+  },
+  "menu": {
+    "dashboard": "Panel główny",
+    "stockCompanies": "Spółki giełdowe",
+    "logout": "Wyloguj"
+  },
+  "login": {
+    "email": "Email",
+    "username": "Nazwa użytkownika",
+    "password": "Hasło",
+    "repeatPassword": "Powtórz hasło",
+    "registerQuestion": "Nie masz konta? Zarejestruj się",
+    "registerSuccess": "Rejestracja powiodła się"
+  },
+  "settlement": {
+    "description": "Opis",
+    "linkUrl": "Link do elementu",
+    "refreshPriceUrl": "Link do odświeżania ceny",
+    "price": "Koszt",
+    "stockSymbol": "Symbol giełdowy",
+    "currentPrice": "Aktualny koszt",
+    "stockBuyPriceAverage": "Średnia cena zakupu akcji",
+    "date": "Data od",
+    "toDate": "Data do",
+    "percent": "Procent",
+    "percentPeriod": "Okres przeliczenia",
+    "savingType": "Typ inwestycji",
+    "amount": "Ilość",
+    "sellDate": "Data sprzedaży",
+    "messages": {
+      "sellConfirmation": "Wybrana inwestycja zostanie sprzedana i usunięta z diagramów. Czy chcesz kontynować?",
+      "refreshPriceSuccess": "Cena została zaaktualizowana",
+      "editAllSettlementConfirmation": "Czy chcesz edytować wszystkie rekordy od {{date}} do {{dateTo}} o podanej nazwie?"
+    },
+    "type": {
+      "in": "Przychodzące",
+      "out": "Wychodzące",
+      "balance": "Bilans"
+    },
+    "savingTypes": {
+      "bonds": "Obligacje",
+      "deposit": "Lokata",
+      "deposits": "Lokaty",
+      "stock": "Akcje giełdowe",
+      "silver": "Srebro",
+      "gold": "Złoto",
+      "crypto": "Kryptowaluty",
+      "none": "Nie zainwestowane"
+    },
+    "chartHeaders": {
+      "moneyYearBalance": "Roczny bilans pieniędzy",
+      "bondsAndDeposits": "Obligacje i lokaty"
+    },
+    "chartDetails": {
+      "currentPrice": "Aktualna cena",
+      "buyPrice": "Cena kupna",
+      "sellPrice": "Cena sprzedaży",
+      "profit": "Profit"
+    },
+    "unrealizedProfit": {
+      "investmentPrice": "Zainwestowana kwota",
+      "currentInvestmentPrice": "Aktualna kwota inwestycji",
+      "showDetails": "Pokaż szczegóły"
+    },
+    "extractData": {
+      "dialogHeader": "Wybierz typ danych oraz okres do pobrania"
+    },
+    "extractOptions": {
+      "inAndOut": "Przychody i wydatki",
+      "savings": "Inwestycje"
+    }
+  },
+  "stockCompanies": {
+    "stockSymbol": "Symbol giełdowy",
+    "companyName": "Nazwa spółki",
+    "currentPrice": "Aktualna cena",
+    "currency": "Waluta",
+    "icon": "Ikona",
+    "updateSettlementSaving": "Aktualizuj inwestycje powiązane z tą spółką podczas edycji ręcznej",
+    "addStockCompany": "Utwórz nową spółkę giełdową",
+    "editStockCompany": "Edytuj spółkę giełdową",
+    "messages": {
+      "updatePriceSuccess": "Cena spółki została zaktualizowana",
+      "refreshPriceSuccess": "Cena spółki została zaaktualizowana"
+    }
+  }
+}
