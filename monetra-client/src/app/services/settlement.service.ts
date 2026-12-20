@@ -1,17 +1,17 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { SERVER_URL } from '@config/url.const';
 import { UpdateScope } from '@entities/enums/update-scope.enum';
 import { CreateSettlementRequest, Settlement, UpdateSettlementRequest } from '@entities/settlement.model';
 import { DateUtil } from '@shared/date/date.util';
 import { Observable } from 'rxjs';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class SettlementsService {
 
   private resourceUrl = SERVER_URL + 'settlement';
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
 
   /** Creates one entry per month of the range; returns them in ascending month order. */
   createSettlement(request: CreateSettlementRequest): Observable<Settlement[]> {
@@ -38,20 +38,5 @@ export class SettlementsService {
   /** Entries whose description contains the text, ignoring case. */
   searchSettlements(text: string): Observable<Settlement[]> {
     return this.http.get<Settlement[]>(`${this.resourceUrl}/${encodeURIComponent(text)}`);
-  }
-
-  // TODO: the endpoints below do not exist in the new API yet (charts will be migrated later)
-
-  getSummarizeSettlementsBetweenDates(fromDate:string, toDate:string): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/summarize/${fromDate}/${toDate}`);
-  }
-
-  getSummarizeYearChartDataset(year: number): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/chart/${year}`);
-  }
-
-  getSummarizeYearsChartDataset(years: number[]): Observable<any> {
-    const params = new HttpParams().set('years', years.sort((a, b) => a - b).join('^'));
-    return this.http.get<any>(`${this.resourceUrl}/compareYears/chart`, { params: params });
   }
 }

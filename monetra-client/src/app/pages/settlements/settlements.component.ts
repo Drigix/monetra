@@ -1,4 +1,4 @@
-import { Component, OnInit, viewChild, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, viewChild } from '@angular/core';
 import { Settlement } from '@entities/settlement.model';
 import { EmitSettlementPreviewType } from '@entities/types/emit-types';
 import { DateUtil } from '@shared/date/date.util';
@@ -28,9 +28,12 @@ import {
 import { UnrealizedProfitDialogModel } from "@entities/unrealized-profit-dialog.model";
 import { SettlementChartDataWrapperModel } from '@entities/settlement-chart-data-wrapper.model';
 import { CompareYearsDialogComponent } from './compare-years-dialog/compare-years-dialog.component';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, Observable, of, shareReplay, switchMap } from 'rxjs';
 import { SettlementType } from '@entities/enums/settlement-type.enum';
 import { UpdateScope } from '@entities/enums/update-scope.enum';
+import { SettlementSummaryService } from '@services/settlement-summary.service';
+import { SettlementChartMapper } from '@shared/charts/mapper/settlement-chart.mapper';
+import { MonthlySettlementSummary } from '@entities/settlement-summary.model';
 
 @Component({
   selector: 'app-settlements',
@@ -50,47 +53,85 @@ export class SettlementsComponent implements OnInit {
   settlementsIn: Settlement[] = [];
   settlementsOut: Settlement[] = [];
   settlementsSaving: SettlementSaving[] = [];
-  summarizeSettlements: SummarizeSettlement[] = [];
   summarizeProfitGoldPrices: SummarizeSettlement[] = [];
   summarizeProfitSilverPrices: SummarizeSettlement[] = [];
   settlementChartDataWrapperModel: SettlementChartDataWrapperModel = new SettlementChartDataWrapperModel();
+  /** Month chosen in the top date changer. */
   date = new Date();
-  private readonly date$ = new BehaviorSubject<Date>(new Date());
 
-  constructor(
-    private dialogService: DialogService,
-    private settlementsService: SettlementsService,
-    private settlementsSavingService: SettlementSavingService,
-    private confirmationService: ConfirmationService,
-    private translateService: TranslateService,
-    private sharedMessageService: SharedMessageService
-  ) { }
+  private readonly dialogService = inject(DialogService);
+  private readonly settlementsService = inject(SettlementsService);
+  private readonly settlementsSavingService = inject(SettlementSavingService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly translateService = inject(TranslateService);
+  private readonly sharedMessageService = inject(SharedMessageService);
+  private readonly settlementSummaryService = inject(SettlementSummaryService);
+  private readonly chartMapper = inject(SettlementChartMapper);
+
+  // ----- Income / expense summaries ---------------------------------------------------------
+
+  /** Month (yyyy-MM) chosen in the top date changer; drives the month summary cards. */
+  private readonly selectedSummaryMonth$ = new BehaviorSubject<string>(DateUtil.toYearMonth(this.date));
+  /** Year chosen in the date changer above the year chart; drives the income/expense year chart. */
+  private readonly selectedYearChartYear$ = new BehaviorSubject<number>(this.date.getFullYear());
+  /** Emits after entries were added, changed or deleted, so the summaries are fetched again. */
+  private readonly settlementSummaryRefresh$ = new BehaviorSubject<void>(undefined);
+  /** Monthly sums per year, shared by the month cards and the year chart (one request per year). */
+  private readonly monthlySettlementSummaryCache = new Map<number, Observable<MonthlySettlementSummary[]>>();
+
+  /** Income / expense / balance cards of the selected month. */
+  readonly monthSummaryCards$ = combineLatest([
+    this.selectedSummaryMonth$.pipe(distinctUntilChanged()),
+    this.settlementSummaryRefresh$,
+  ]).pipe(
+    switchMap(([month]) => this.getMonthlySettlementSummary(DateUtil.fromYearMonth(month).getFullYear()).pipe(
+      map(months => this.chartMapper.toMonthSummary(months, month)),
+    )),
+  );
+
+  /** Bar chart with incomes and expenses of every month of the selected chart year. */
+  readonly incomeExpenseYearChart$ = combineLatest([
+    this.selectedYearChartYear$.pipe(distinctUntilChanged()),
+    this.settlementSummaryRefresh$,
+  ]).pipe(
+    switchMap(([year]) => this.getMonthlySettlementSummary(year)),
+    map(months => this.chartMapper.toYearBar(months)),
+  );
 
   ngOnInit(): void {
     this.onDateChange(this.date);
     this.refreshData();
   }
 
+  /** Reloads the investment charts (to be migrated to the investment module). */
   refreshData(): void {
-    this.loadSummarizeYearChartDataset(this.date);
-    this.loadProfitForBondsAndDepositsToChart(this.date);
-    this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.STOCK);
-    this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.GOLD);
-    this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.SILVER);
-    this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.CRYPTO);
-    this.loadProfitSavintgTypePrices(SettlementSavingEnum.GOLD);
-    this.loadProfitSavintgTypePrices(SettlementSavingEnum.SILVER);
+    // this.loadProfitForBondsAndDepositsToChart(this.date);
+    // this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.STOCK);
+    // this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.GOLD);
+    // this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.SILVER);
+    // this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.CRYPTO);
+    // this.loadProfitSavintgTypePrices(SettlementSavingEnum.GOLD);
+    // this.loadProfitSavintgTypePrices(SettlementSavingEnum.SILVER);
   }
 
+  /** Top date changer: entries and summary cards of the month. The year chart is not affected. */
   onDateChange(date: Date): void {
     this.date = date;
-    this.date$.next(date);
-    const fromDate = DateUtil.getFirstDayOfMonth(date);
-    const toDate = DateUtil.getLastDayOfMonth(date);
+    this.selectedSummaryMonth$.next(DateUtil.toYearMonth(date));
     this.loadSettlements();
-    this.loadSummarizeSettlements(fromDate, toDate);
-    this.loadSavingSettlements(toDate);
-    this.loadSummarizeSettlementsSaving(toDate);
+    // this.loadSavingSettlements(DateUtil.getLastDayOfMonth(date));
+    // this.loadSummarizeSettlementsSaving(DateUtil.getLastDayOfMonth(date));
+  }
+
+  /** Date changer above the year chart: only the income/expense year chart. */
+  onYearChartYearChange(date: Date): void {
+    this.selectedYearChartYear$.next(date.getFullYear());
+  }
+
+  /** Drops the cached sums and fetches the summaries again (after entries changed). */
+  refreshSettlementSummaries(): void {
+    this.monthlySettlementSummaryCache.clear();
+    this.settlementSummaryRefresh$.next();
   }
 
   /** Loads the entries of the selected month. */
@@ -118,17 +159,6 @@ export class SettlementsComponent implements OnInit {
     });
   }
 
-  loadSummarizeSettlements(fromDate: string, toDate: string): void {
-    this.settlementsService.getSummarizeSettlementsBetweenDates(fromDate, toDate).subscribe({
-      next: (res) => {
-        this.summarizeSettlements = res;
-      },
-      error: (err) => {
-        console.log(err);
-      }
-    });
-  }
-
   loadSummarizeSettlementsSaving(toDate: string): void {
     this.settlementsSavingService.getSummarizeSettlementsSavingToChart(toDate).subscribe({
       next: (res) => {
@@ -136,17 +166,6 @@ export class SettlementsComponent implements OnInit {
       },
       error: (err) => {
         console.error(err);
-      }
-    });
-  }
-
-  loadSummarizeYearChartDataset(date: Date): void {
-    this.settlementsService.getSummarizeYearChartDataset(date.getFullYear()).subscribe({
-      next: (res) => {
-        this.settlementChartDataWrapperModel.summarizeYearChartDataset = res;
-      },
-      error: (err) => {
-        console.log(err);
       }
     });
   }
@@ -334,6 +353,7 @@ export class SettlementsComponent implements OnInit {
     this.settlementsService.deleteSettlement(id, scope).subscribe({
       next: () => {
         this.loadSettlements();
+        this.refreshSettlementSummaries();
       },
       error: (err) => {
         console.log(err);
@@ -359,7 +379,7 @@ export class SettlementsComponent implements OnInit {
   onDialogResponse(res: any): void {
     if (res?.save) {
       this.loadSettlements();
-      this.refreshData();
+      this.refreshSettlementSummaries();
     }
   }
 
@@ -371,7 +391,9 @@ export class SettlementsComponent implements OnInit {
       this.refreshData();
     }
     if (res?.sell) {
+      // a sale creates a settlement entry with its profit or loss
       this.loadSettlements();
+      this.refreshSettlementSummaries();
     }
   }
 
@@ -465,5 +487,22 @@ export class SettlementsComponent implements OnInit {
       }
     }
     return header;
+  }
+
+  /** Monthly sums of the year; requests for the same year are shared until the next refresh. */
+  private getMonthlySettlementSummary(year: number): Observable<MonthlySettlementSummary[]> {
+    let summary$ = this.monthlySettlementSummaryCache.get(year);
+    if (!summary$) {
+      summary$ = this.settlementSummaryService.getMonthly(year).pipe(
+        catchError(() => {
+          // do not keep a failed request, the next change tries again
+          this.monthlySettlementSummaryCache.delete(year);
+          return of([]);
+        }),
+        shareReplay(1),
+      );
+      this.monthlySettlementSummaryCache.set(year, summary$);
+    }
+    return summary$;
   }
 }
