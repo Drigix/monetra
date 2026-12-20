@@ -1,9 +1,12 @@
 package com.monetra.monetra.settlement.application.port.out;
 
+import com.monetra.monetra.settlement.application.query.MonthlySettlementTotals;
+import com.monetra.monetra.settlement.application.query.YearlySettlementTotals;
 import com.monetra.monetra.settlement.domain.model.Settlement;
 import com.monetra.monetra.settlement.domain.model.SettlementId;
 import com.monetra.monetra.settlement.domain.model.SettlementSeriesId;
 import com.monetra.monetra.settlement.domain.model.SettlementSource;
+import com.monetra.monetra.shared.domain.model.Currency;
 import com.monetra.monetra.shared.domain.model.MonthRange;
 import com.monetra.monetra.shared.domain.model.UserId;
 
@@ -37,6 +40,18 @@ public interface SettlementRepository {
      * Entries whose description contains {@code text}, ignoring case. The text is matched literally.
      */
     List<Settlement> searchByDescription(UserId ownerId, String text);
+
+    /**
+     * Sums of incomes and expenses per month of the range, only in the given currency.
+     * Months without entries are not returned.
+     */
+    List<MonthlySettlementTotals> summarizeByMonths(UserId ownerId, MonthRange range, Currency currency);
+
+    /**
+     * Sums of incomes and expenses per given year, only in the given currency.
+     * Years without entries are not returned.
+     */
+    List<YearlySettlementTotals> summarizeByYears(UserId ownerId, List<Integer> years, Currency currency);
 
     /**
      * Used to record an investment sale only once.
