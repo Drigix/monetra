@@ -54,14 +54,12 @@ monetra:
     twelve-data:
       base-url: https://api.twelvedata.com
       api-key: ${TWELVE_DATA_API_KEY:}
-    finnhub:
-      base-url: https://finnhub.io/api/v1
-      api-key: ${FINNHUB_API_KEY:}
-    stooq:
-      base-url: https://stooq.com
-    # Providers asked for each market, in order; a provider without an API key is skipped
+    yahoo-finance:
+      base-url: https://query1.finance.yahoo.com
+    # Providers asked for each market, in order; Twelve Data is skipped without an API key
+    # (its free plan has no GPW or Xetra, so those prices come from Yahoo Finance)
     chains:
-      GPW: [TWELVE_DATA, STOOQ]
-      DE: [TWELVE_DATA, STOOQ]
-      US: [TWELVE_DATA, FINNHUB, STOOQ]
-      CRYPTO: [TWELVE_DATA]
+      GPW: [TWELVE_DATA, YAHOO_FINANCE]
+      DE: [TWELVE_DATA, YAHOO_FINANCE]
+      US: [TWELVE_DATA, YAHOO_FINANCE]
+      CRYPTO: [TWELVE_DATA, YAHOO_FINANCE]

@@ -4,7 +4,7 @@ import java.util.Optional;
 
 /**
  * Current market price of an instrument. The adapter asks the providers configured for the market
- * (e.g. Twelve Data, then Stooq for GPW) and returns the first usable price.
+ * (e.g. Twelve Data, then Yahoo Finance) and returns the first usable price.
  */
 public interface MarketPriceProvider {
 

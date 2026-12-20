@@ -11,3 +11,6 @@ databaseChangeLog:
   - include:
       file: changes/changelog-2026-12-19.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/changelog-2026-12-20.yaml
+      relativeToChangelogFile: true
