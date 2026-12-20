@@ -1,12 +1,15 @@
 package com.monetra.monetra.settlement.infrastructure.persistence.repository;
 
 import com.monetra.monetra.settlement.application.port.out.SettlementRepository;
+import com.monetra.monetra.settlement.application.query.MonthlySettlementTotals;
+import com.monetra.monetra.settlement.application.query.YearlySettlementTotals;
 import com.monetra.monetra.settlement.domain.model.Settlement;
 import com.monetra.monetra.settlement.domain.model.SettlementId;
 import com.monetra.monetra.settlement.domain.model.SettlementSeriesId;
 import com.monetra.monetra.settlement.domain.model.SettlementSource;
 import com.monetra.monetra.settlement.infrastructure.persistence.entity.SettlementEntity;
 import com.monetra.monetra.settlement.infrastructure.persistence.mapper.SettlementEntityMapper;
+import com.monetra.monetra.shared.domain.model.Currency;
 import com.monetra.monetra.shared.domain.model.MonthRange;
 import com.monetra.monetra.shared.domain.model.UserId;
 import lombok.RequiredArgsConstructor;
@@ -94,6 +97,29 @@ public class SettlementRepositoryAdapter implements SettlementRepository {
     public List<Settlement> searchByDescription(UserId ownerId, String text) {
         // TODO - not to implement for now
         return List.of();
+    }
+
+    @Override
+    public List<MonthlySettlementTotals> summarizeByMonths(UserId ownerId, MonthRange range, Currency currency) {
+        return settlements.summarizeByMonths(
+                        ownerId.value(),
+                        currency,
+                        SettlementEntityMapper.toDate(range.from()),
+                        SettlementEntityMapper.toDate(range.to()))
+                .stream()
+                .map(row -> new MonthlySettlementTotals(
+                        SettlementEntityMapper.toYearMonth(row.getPeriod()), row.getIncome(), row.getExpense()))
+                .toList();
+    }
+
+    @Override
+    public List<YearlySettlementTotals> summarizeByYears(UserId ownerId, List<Integer> years, Currency currency) {
+        if (years.isEmpty()) {
+            return List.of();
+        }
+        return settlements.summarizeByYears(ownerId.value(), years, currency).stream()
+                .map(row -> new YearlySettlementTotals(row.getSummaryYear(), row.getIncome(), row.getExpense()))
+                .toList();
     }
 
     @Override

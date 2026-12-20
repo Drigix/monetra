@@ -14,105 +14,72 @@
 
   <div class="grid">
     <div class="col-12 lg:col-8 grid m-0">
-      <app-settlement-preview
-        class="col-12 md:col-6"
-        [settlements]="settlementsIn"
-        [priceType]="'in'"
+      <app-settlement-preview class="col-12 md:col-6" [settlements]="settlementsIn" [priceType]="'in'"
         (emitButtonClick)="openDialog($event)">
       </app-settlement-preview>
 
-      <app-settlement-preview
-        class="col-12 md:col-6"
-        [settlements]="settlementsOut"
-        [priceType]="'out'"
+      <app-settlement-preview class="col-12 md:col-6" [settlements]="settlementsOut" [priceType]="'out'"
         (emitButtonClick)="openDialog($event)">
       </app-settlement-preview>
 
-      <app-sumarrizer-settlement
-        class="col-12"
-        [values]="summarizeSettlements">
+      <app-sumarrizer-settlement class="col-12" [values]="(monthSummaryCards$ | async) ?? []">
       </app-sumarrizer-settlement>
     </div>
 
     <div class="col-12 lg:col-4 grid m-0">
-      <app-settlement-preview
-        #settlementSavingComponent
-        class="col-12"
-        [settlements]="settlementsSaving"
-        [priceType]="'save'"
-        (emitButtonClick)="openDialog($event)">
+      <app-settlement-preview #settlementSavingComponent class="col-12" [settlements]="settlementsSaving"
+        [priceType]="'save'" (emitButtonClick)="openDialog($event)">
       </app-settlement-preview>
 
-      <app-settlement-saving-chart
-        class="col-12"
-        [data]="settlementChartDataWrapperModel.summarizeSavingSettlements">
+      <app-settlement-saving-chart class="col-12" [data]="settlementChartDataWrapperModel.summarizeSavingSettlements">
       </app-settlement-saving-chart>
     </div>
   </div>
 
   <div>
     <div class="flex justify-content-center px-2">
-      <app-date-changer
-        [dateChangerType]="'year'"
-        (emitDateChange)="loadSummarizeYearChartDataset($event); loadProfitForBondsAndDepositsToChart($event)">
+      <app-date-changer [dateChangerType]="'year'" (emitDateChange)="onYearChartYearChange($event)">
       </app-date-changer>
     </div>
 
     <div class="grid m-0 md:m-2">
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.chartHeaders.moneyYearBalance' | translate">
-        <app-settlement-year-chart 
-          class="block w-full" 
-          [data]="settlementChartDataWrapperModel.summarizeYearChartDataset!" 
-          [showCompareYearsButton]="true"
-          (emitSoldInvestment)="onSettlementYearChartActionButtonClicked($event)">
-          >
-          </app-settlement-year-chart>
+        <app-settlement-year-chart class="block w-full" [data]="(incomeExpenseYearChart$ | async)!"
+          [showCompareYearsButton]="true" (emitSoldInvestment)="onSettlementYearChartActionButtonClicked($event)">
+        </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.stock' | translate">
-        <app-settlement-year-chart
-          #stockComponent
-          class="block w-full"
-          [investment]="true"
-          [showSoldInvestmentButton]="true"
-          [data]="settlementChartDataWrapperModel.summarizeActionsPricesChartDataset!"
+        <app-settlement-year-chart #stockComponent class="block w-full" [investment]="true"
+          [showSoldInvestmentButton]="true" [data]="settlementChartDataWrapperModel.summarizeActionsPricesChartDataset!"
           (emitSoldInvestment)="onSettlementYearChartActionButtonClicked($event)">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.crypto' | translate">
-        <app-settlement-year-chart
-          #cryptoComponent
-          class="block w-full"
-          [investment]="true"
+        <app-settlement-year-chart #cryptoComponent class="block w-full" [investment]="true"
           [data]="settlementChartDataWrapperModel.summarizeCryptoPricesChartDataset!">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.gold' | translate">
-        <app-sumarrizer-settlement class="block w-full" [values]="summarizeProfitGoldPrices"></app-sumarrizer-settlement>
-        <app-settlement-year-chart
-          #goldComponent
-          class="block w-full"
-          [investment]="true"
+        <app-sumarrizer-settlement class="block w-full"
+          [values]="summarizeProfitGoldPrices"></app-sumarrizer-settlement>
+        <app-settlement-year-chart #goldComponent class="block w-full" [investment]="true"
           [data]="settlementChartDataWrapperModel.summarizeGoldPricesChartDataset!">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.silver' | translate">
-        <app-sumarrizer-settlement class="block w-full" [values]="summarizeProfitSilverPrices"></app-sumarrizer-settlement>
-        <app-settlement-year-chart
-          #silverComponent
-          class="block w-full"
-          [investment]="true"
+        <app-sumarrizer-settlement class="block w-full"
+          [values]="summarizeProfitSilverPrices"></app-sumarrizer-settlement>
+        <app-settlement-year-chart #silverComponent class="block w-full" [investment]="true"
           [data]="settlementChartDataWrapperModel.summarizeSilverPricesChartDataset!">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.chartHeaders.bondsAndDeposits' | translate">
-        <app-profit-line-chart
-          #bondsAndDepositComponent
-          class="block w-full"
+        <app-profit-line-chart #bondsAndDepositComponent class="block w-full"
           [data]="settlementChartDataWrapperModel.profitBondsAndDepositsChartDataset!">
         </app-profit-line-chart>
       </p-panel>

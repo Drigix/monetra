@@ -10,4 +10,14 @@ export class JwtUtils {
         const currentTime = Math.floor(Date.now() / 1000);
         return decodedToken.exp < currentTime;
     }
+
+    public static isRefreshTokenExpired(expTime: string): boolean {
+        const currentTime = Math.floor(Date.now() / 1000);
+        return parseInt(expTime) < currentTime;
+    }
+
+    public static isExpiredAt(isoDate: string): boolean {
+        const expiresAt = new Date(isoDate).getTime();
+        return isNaN(expiresAt) || expiresAt <= Date.now();
+    }
 }

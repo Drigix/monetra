@@ -66,20 +66,19 @@ export class AppComponent implements OnInit, AfterViewChecked {
   }
 
   private refreshTokenAndUserData(isFirstLoad: boolean): void {
-    const token = this.sessionStorageService.load(SessionStorageKeys.AUTH_TOKEN)?.value;
-    if (!token || JwtUtils.isTokenExpired(token)) {
-      this.logout();
+    const accessToken = this.sessionStorageService.load(SessionStorageKeys.AUTH_TOKEN)?.value;
+    const refreshToken = this.sessionStorageService.load(SessionStorageKeys.REFRESH_TOKEN)?.value;
+    const refreshExp = this.sessionStorageService.load(SessionStorageKeys.REFRESH_TOKEN_EXPIRES_AT)?.value;
+    if (!accessToken || !refreshToken || !refreshExp || JwtUtils.isExpiredAt(refreshExp)) {
+      this.userAuthService.clearSession();
       return;
     }
-    const decodedToken = JwtUtils.decodeToken(token);
-    this.userAuthService.userData = new UserDataModel(decodedToken.sub, decodedToken.username);
-    this.userData.set(this.userAuthService!.userData!);
+    const decoded = JwtUtils.decodeToken(accessToken);
+    this.userAuthService.userData = new UserDataModel(decoded.sub, decoded.username);
+    this.userData.set(this.userAuthService.userData);
   }
 
   private logout(): void {
-    this.sessionStorageService.remove(SessionStorageKeys.AUTH_TOKEN);
-    this.userAuthService.userData = null;
-    this.userData.set(null);
-    this.router.navigate(['/login']);
+    this.userAuthService.logout().subscribe();
   }
 }

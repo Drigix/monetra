@@ -1,30 +1,42 @@
-import { PriceType } from "./types/price.types";
+import { Currency } from './enums/currency.enum';
+import { SettlementOrigin } from './enums/settlement-origin.enum';
+import { SettlementType } from './enums/settlement-type.enum';
+import { UpdateScope } from './enums/update-scope.enum';
 
-export class Settlement {
-  _id?: string;
-  settlementId?: number;
-  userId?: number;
-  date?: Date;
-  dateTo?: Date;
-  description?: string;
-  linkUrl?: string;
-  price?: number;
-  priceType?: PriceType;
-  amount?: number;
-  updateAllRecords?: boolean;
-
-  constructor(_id?: string, settlementId?: number, userId?: number, date?: Date, dateTo?: Date, description?: string, price?: number, priceType?: PriceType, amount?: number, updateAllRecords?: boolean) {
-    this._id = _id;
-    this.settlementId = settlementId;
-    this.userId = userId;
-    this.date = date;
-    this.dateTo = dateTo;
-    this.description = description;
-    this.price = price;
-    this.priceType = priceType;
-    this.amount = amount;
-    this.updateAllRecords = updateAllRecords;
-  }
+export interface Settlement {
+  id: string;
+  /** null for a single-month entry */
+  seriesId: string | null;
+  type: SettlementType;
+  /** month of the entry, format yyyy-MM */
+  period: string;
+  description: string;
+  linkUrl: string | null;
+  amount: number;
+  currency: Currency;
+  origin: SettlementOrigin;
+  editable: boolean;
 }
 
-export type NewSettlement = Omit<Settlement, '_id'>;
+export interface CreateSettlementRequest {
+  type: SettlementType;
+  dateFrom: string;
+  dateTo: string;
+  description: string;
+  linkUrl?: string | null;
+  amount: number;
+  /** PLN when not given */
+  currency?: Currency;
+}
+
+export interface UpdateSettlementRequest {
+  /** SINGLE when not given */
+  scope?: UpdateScope;
+  dateFrom: string;
+  dateTo?: string;
+  description: string;
+  linkUrl?: string | null;
+  amount: number;
+  /** PLN when not given */
+  currency?: Currency;
+}

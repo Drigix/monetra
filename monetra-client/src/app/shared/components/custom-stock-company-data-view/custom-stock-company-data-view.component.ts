@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { StockCompany } from '@entities/stock-company.model';
+import { Instrument } from '@entities/instrument.model';
 import { ButtonClickType } from '@entities/types/button-click.types';
 
 @Component({
@@ -11,14 +11,12 @@ import { ButtonClickType } from '@entities/types/button-click.types';
 
 export class CustomStockCompanyDataViewComponent implements OnInit {
 
-    @Input() stockCompanies: StockCompany[] = [];
-    @Output() emitButtonClick: EventEmitter<{ clickType: ButtonClickType, stockCompany?: StockCompany }> = new EventEmitter<{ clickType: ButtonClickType, stockCompany?: StockCompany }>();
-
-    constructor() { }
+    @Input() stockCompanies: Instrument[] = [];
+    @Output() emitButtonClick: EventEmitter<{ clickType: ButtonClickType, stockCompany?: Instrument }> = new EventEmitter<{ clickType: ButtonClickType, stockCompany?: Instrument }>();
 
     ngOnInit() { }
 
-    onButtonClick(clickType: ButtonClickType, stockCompany?: StockCompany): void {
+    onButtonClick(clickType: ButtonClickType, stockCompany?: Instrument): void {
         this.emitButtonClick.emit({ clickType, stockCompany });
     }
 }

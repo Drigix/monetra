@@ -1,0 +1,17 @@
+:host {
+  display: inline-flex;
+}
+
+.instrument-icon {
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.instrument-icon-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--p-surface-200, #e5e7eb);
+  color: var(--p-surface-600, #4b5563);
+}

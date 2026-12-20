@@ -8,6 +8,8 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, Subject, switchMap, takeUntil, tap } from 'rxjs';
 import { ChartData } from 'chart.js';
 import { SharedModule } from '@shared/shared.module';
+import { SettlementSummaryService } from '@services/settlement-summary.service';
+import { SettlementChartMapper } from '@shared/charts/mapper/settlement-chart.mapper';
 
 export interface SummarizeYearsResponse {
   labels: string[];
@@ -23,8 +25,9 @@ export interface SummarizeYearsResponse {
 
 export class CompareYearsDialogComponent implements OnInit, OnDestroy {
 
-  private settlementsService = inject(SettlementsService);
+  private settlementsSummaryService = inject(SettlementSummaryService);
   private translationService = inject(TranslateService);
+  private chartMapper = inject(SettlementChartMapper);
 
   dates: Date[] = [new Date(new Date().getFullYear(), 0, 1)];
   data: ChartData = { labels: [], datasets: [] };
@@ -45,15 +48,15 @@ export class CompareYearsDialogComponent implements OnInit, OnDestroy {
         tap(() => (this.loading = true)),
         switchMap((years) =>
           years.length
-            ? this.settlementsService
-              .getSummarizeYearsChartDataset(years)
+            ? this.settlementsSummaryService
+              .getYearly(years)
               .pipe(catchError(() => of(null)))
             : of(null),
         ),
         takeUntil(this.destroy$)
       )
       .subscribe((response) => {
-        this.data = response ? this.buildChartData(response) : { labels: [], datasets: [] };
+        this.data = response ? this.chartMapper.toCompareYears(response) : { labels: [], datasets: [] };
         this.loading = false;
       });
   }
@@ -94,7 +97,7 @@ export class CompareYearsDialogComponent implements OnInit, OnDestroy {
     return dates.map((d) => d.getFullYear());
   }
 
-  private buildChartData(response: SummarizeYearsResponse): ChartData {
+  private buildChartData(response: any): ChartData {
     const [income, expense, balance] = response.datasets;
     const t = (key: string) => this.translationService.instant(key);
 

@@ -1,14 +1,17 @@
 package com.monetra.monetra.settlement.api.rest;
 
 import com.monetra.monetra.settlement.api.dto.CreateSettlementRequest;
+import com.monetra.monetra.settlement.api.dto.MonthlySettlementSummaryResponse;
 import com.monetra.monetra.settlement.api.dto.SettlementResponse;
 import com.monetra.monetra.settlement.api.dto.UpdateSettlementRequest;
+import com.monetra.monetra.settlement.api.dto.YearlySettlementSummaryResponse;
 import com.monetra.monetra.settlement.api.mapper.SettlementApiMapper;
 import com.monetra.monetra.settlement.application.port.in.DeleteSettlementUseCase;
 import com.monetra.monetra.settlement.application.port.in.ListSettlementsUseCase;
 import com.monetra.monetra.settlement.application.port.in.RecordSettlementCommand;
 import com.monetra.monetra.settlement.application.port.in.RecordSettlementUseCase;
 import com.monetra.monetra.settlement.application.port.in.SearchSettlementsUseCase;
+import com.monetra.monetra.settlement.application.port.in.SummarizeSettlementsUseCase;
 import com.monetra.monetra.settlement.application.port.in.UpdateScope;
 import com.monetra.monetra.settlement.application.port.in.UpdateSettlementCommand;
 import com.monetra.monetra.settlement.application.port.in.UpdateSettlementUseCase;
@@ -55,6 +58,7 @@ public class SettlementController {
     private final DeleteSettlementUseCase deleteSettlementUseCase;
     private final ListSettlementsUseCase listSettlementsUseCase;
     private final SearchSettlementsUseCase searchSettlementsUseCase;
+    private final SummarizeSettlementsUseCase summarizeSettlementsUseCase;
     private final SettlementApiMapper mapper;
 
     @PostMapping
@@ -112,6 +116,28 @@ public class SettlementController {
                                          @PathVariable @DateTimeFormat(pattern = "yyyy-MM") YearMonth fromDate,
                                          @PathVariable @DateTimeFormat(pattern = "yyyy-MM") YearMonth toDate) {
         return mapper.toResponses(listSettlementsUseCase.list(userId, MonthRange.of(fromDate, toDate)));
+    }
+
+    /**
+     * Incomes and expenses of every month of {@code year} in {@code currency}, always 12 entries.
+     */
+    @GetMapping("/summary/monthly")
+    public List<MonthlySettlementSummaryResponse> getMonthlySettlementSummary(
+            @CurrentUserId UserId userId,
+            @RequestParam int year,
+            @RequestParam(defaultValue = "PLN") Currency currency) {
+        return mapper.toMonthlySummaryResponses(summarizeSettlementsUseCase.summarizeByMonth(userId, year, currency));
+    }
+
+    /**
+     * Incomes and expenses of every given year in {@code currency}, e.g. {@code ?years=2024,2025}.
+     */
+    @GetMapping("/summary/yearly")
+    public List<YearlySettlementSummaryResponse> getYearlySettlementSummary(
+            @CurrentUserId UserId userId,
+            @RequestParam List<Integer> years,
+            @RequestParam(defaultValue = "PLN") Currency currency) {
+        return mapper.toYearlySummaryResponses(summarizeSettlementsUseCase.summarizeByYear(userId, years, currency));
     }
 
     private static Money money(BigDecimal amount, Currency currency) {

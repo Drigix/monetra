@@ -1,5 +1,9 @@
-export class TokenPairModel {
+export class TokenResponse {
     constructor(
-        public accessToken: string
-    ) {}
+        public tokenType: string,
+        public accessToken: string,
+        public accessTokenExpiresAt: string,
+        public refreshToken: string,
+        public refreshTokenExpiresAt: string
+    ) { }
 }

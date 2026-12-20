@@ -6,18 +6,19 @@ import {
   SimpleChanges
 } from '@angular/core';
 import { VerticalBarModel } from '@entities/vertical-bar.model';
-import {TranslateService} from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { ButtonClickType } from '@entities/types/button-click.types';
+import { BarLineData } from '@shared/charts/bar-chart.builder';
 
 @Component({
-    selector: 'app-settlement-year-chart',
-    templateUrl: './settlement-year-chart.component.html',
-    styleUrls: ['./settlement-year-chart.component.scss'],
-    standalone: false
+  selector: 'app-settlement-year-chart',
+  templateUrl: './settlement-year-chart.component.html',
+  styleUrls: ['./settlement-year-chart.component.scss'],
+  standalone: false
 })
-export class SettlementYearChartComponent implements OnInit, OnChanges{
+export class SettlementYearChartComponent implements OnInit, OnChanges {
 
-  @Input() set data(data: VerticalBarModel) {
+  @Input() set data(data: VerticalBarModel | BarLineData) {
     if (data?.datasets && Array.isArray(data.datasets)) {
       data.datasets.forEach((dataset: any) => {
         dataset.label = this.translateService.instant(dataset.label);
@@ -41,7 +42,7 @@ export class SettlementYearChartComponent implements OnInit, OnChanges{
   summarizePrizesLeft: number = 0;
   summarizePrizesRight: number = 0;
 
-  private _data: VerticalBarModel = {}
+  private _data: VerticalBarModel | BarLineData = {}
 
   constructor(
     private translateService: TranslateService
@@ -94,19 +95,19 @@ export class SettlementYearChartComponent implements OnInit, OnChanges{
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes['data']) {
+    if (changes['data']) {
       this.summarizePrizesLeft = 0;
       this.summarizePrizesRight = 0;
-      if(this.investment) {
+      if (this.investment) {
         const dataBuy = this.data?.datasets![0];
         const dataCurrent = this.data?.datasets![1];
-        dataBuy?.data?.forEach(d => this.summarizePrizesLeft!+= Number(d));
-        dataCurrent?.data?.forEach(d => this.summarizePrizesRight!+= Number(d));
+        dataBuy?.data?.forEach(d => this.summarizePrizesLeft! += Number(d));
+        dataCurrent?.data?.forEach(d => this.summarizePrizesRight! += Number(d));
       } else {
         const dataIn = this.data?.datasets![0];
         const dataOut = this.data?.datasets![1];
-        dataIn?.data?.forEach(d => this.summarizePrizesLeft!+= Number(d));
-        dataOut?.data?.forEach(d => this.summarizePrizesRight!+= Number(d));
+        dataIn?.data?.forEach(d => this.summarizePrizesLeft! += Number(d));
+        dataOut?.data?.forEach(d => this.summarizePrizesRight! += Number(d));
       }
     }
   }

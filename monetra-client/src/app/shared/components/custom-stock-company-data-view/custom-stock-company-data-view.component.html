@@ -1,6 +1,6 @@
 <div class="flex justify-content-end my-3">
         <div class="refresh-all-button mx-1">
-            <p-button [label]="'global.buttons.refreshAllStockPrices' | translate" icon="pi pi-refresh" (onClick)="onButtonClick('refresh')"></p-button>
+            <p-button [label]="'global.buttons.refreshAllStockPrices' | translate" icon="pi pi-refresh" [disabled]="stockCompanies.length === 0" (onClick)="onButtonClick('refresh')"></p-button>
         </div>
         <div class="add-button mx-1">
           <p-button icon="pi pi-plus" [label]="'global.buttons.addNewStockCompany' | translate" (onClick)="onButtonClick('add')"></p-button>
@@ -12,14 +12,22 @@
                     @for (item of items; track item.id; let first = $first) {
                         <div class="col-span-12">
                             <div class="single-item-width flex flex-col sm:flex-row sm:items-center p-5 gap-4" [ngClass]="{ 'border-t border-surface-200 dark:border-surface-700': !first }">
-                                <div class="md:w-40 relative">
-                                    <img class="block xl:block mx-auto rounded-border w-full" width="80" height="60 " [src]="item.icon" alt="logo"/>
+                                <div class="md:w-40 relative flex justify-content-center">
+                                    <app-instrument-icon [iconUrl]="item.iconUrl" [alt]="item.name" [size]="60"></app-instrument-icon>
                                 </div>
                                 <div class="flex flex-col align-items-center md:flex-row justify-between md:items-center flex-1 gap-5">
                                     <div class="flex flex-row md:flex-col justify-between items-start gap-2">
                                         <div>
-                                            <div class="text-base font-medium text-surface-900 dark:text-surface-0 mt-1">{{ item.companyName }}</div>
-                                            <span class="text-sm font-semibold text-surface-900 dark:text-surface-0">{{ item.currentPrice | currency: item.currency: 'symbol-narrow': '2.0' }}</span>
+                                            <div class="flex align-items-center gap-2">
+                                                <span class="text-sm text-surface-500">{{ item.code }}</span>
+                                                <p-tag [value]="'stockCompanies.markets.' + item.market | translate" severity="secondary"></p-tag>
+                                            </div>
+                                            <div class="text-base font-medium text-surface-900 dark:text-surface-0 mt-1">{{ item.name }}</div>
+                                            <span class="text-sm font-semibold text-surface-900 dark:text-surface-0">{{ item.price | currency: item.currency: 'symbol-narrow': '1.2-8' }}</span>
+                                            <div class="text-xs text-surface-500 mt-1">
+                                                {{ item.quotedAt | date: 'dd.MM.yyyy HH:mm' }} ·
+                                                {{ 'stockCompanies.priceOrigins.' + item.priceOrigin | translate }}
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="flex flex-col md:items-end gap-7">
