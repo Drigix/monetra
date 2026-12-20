@@ -24,4 +24,19 @@ export class DateUtil {
 
     return `${year}-${month.toString().padStart(2, '0')}-${lastDay}`;
   }
+
+  /** Formats the month of the date as yyyy-MM. */
+  static toYearMonth(date: Date): string {
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+
+    return `${year}-${month}`;
+  }
+
+  /** Parses yyyy-MM into the first day of that month (local time). */
+  static fromYearMonth(yearMonth: string): Date {
+    const [year, month] = yearMonth.split('-').map(Number);
+
+    return new Date(year, month - 1, 1);
+  }
 }

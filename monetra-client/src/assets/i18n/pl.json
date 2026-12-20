@@ -62,11 +62,16 @@
     "percentPeriod": "Okres przeliczenia",
     "savingType": "Typ inwestycji",
     "amount": "Ilość",
+    "currency": "Waluta",
+    "applyToSeries": "Zastosuj do całej serii",
     "sellDate": "Data sprzedaży",
     "messages": {
       "sellConfirmation": "Wybrana inwestycja zostanie sprzedana i usunięta z diagramów. Czy chcesz kontynować?",
       "refreshPriceSuccess": "Cena została zaaktualizowana",
-      "editAllSettlementConfirmation": "Czy chcesz edytować wszystkie rekordy od {{date}} do {{dateTo}} o podanej nazwie?"
+      "applyToSeriesInfo": "Zmienione zostaną wpisy serii w podanym zakresie miesięcy, brakujące miesiące zostaną dodane.",
+      "dateRangeInvalid": "Data od nie może być późniejsza niż data do.",
+      "deleteSeriesQuestion": "Ten wpis należy do serii. Usunąć tylko ten miesiąc czy całą serię?",
+      "readOnly": "Wpis ze sprzedaży inwestycji, tylko do odczytu"
     },
     "type": {
       "in": "Przychodzące",
@@ -104,6 +109,10 @@
     "extractOptions": {
       "inAndOut": "Przychody i wydatki",
       "savings": "Inwestycje"
+    },
+    "buttons": {
+      "deleteSingle": "Tylko ten miesiąc",
+      "deleteSeries": "Cała seria"
     }
   },
   "stockCompanies": {

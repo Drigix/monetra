@@ -6,7 +6,7 @@ import { DialogService } from 'primeng/dynamicdialog';
 import { SettlementDialogComponent } from './settlement-dialog/settlement-dialog.component';
 import { SettlementsService } from '@services/settlement.service';
 import { SummarizeSettlement } from '@entities/summarize-settlement.model';
-import { ConfirmationService } from 'primeng/api';
+import { ConfirmationService, ConfirmEventType } from 'primeng/api';
 import { SettlementSavingDialogComponent } from './settlement-saving-dialog/settlement-saving-dialog.component';
 import { SettlementSavingService } from '@services/settlement-saving.service';
 import { SettlementSaving } from '@entities/settlement-saving.model';
@@ -29,6 +29,8 @@ import { UnrealizedProfitDialogModel } from "@entities/unrealized-profit-dialog.
 import { SettlementChartDataWrapperModel } from '@entities/settlement-chart-data-wrapper.model';
 import { CompareYearsDialogComponent } from './compare-years-dialog/compare-years-dialog.component';
 import { BehaviorSubject } from 'rxjs';
+import { SettlementType } from '@entities/enums/settlement-type.enum';
+import { UpdateScope } from '@entities/enums/update-scope.enum';
 
 @Component({
   selector: 'app-settlements',
@@ -85,18 +87,19 @@ export class SettlementsComponent implements OnInit {
     this.date$.next(date);
     const fromDate = DateUtil.getFirstDayOfMonth(date);
     const toDate = DateUtil.getLastDayOfMonth(date);
-    this.loadSettlements(fromDate, toDate);
+    this.loadSettlements();
     this.loadSummarizeSettlements(fromDate, toDate);
     this.loadSavingSettlements(toDate);
     this.loadSummarizeSettlementsSaving(toDate);
   }
 
-  loadSettlements(fromDate: string, toDate: string): void {
-    this.settlementsService.getSettlementsBetweenDates(fromDate, toDate).subscribe({
+  /** Loads the entries of the selected month. */
+  loadSettlements(): void {
+    this.settlementsService.getSettlementsBetweenDates(this.date, this.date).subscribe({
       next: (res) => {
         this.settlements = res;
-        this.settlementsIn = this.settlements.filter(s => s.priceType === 'in');
-        this.settlementsOut = this.settlements.filter(s => s.priceType === 'out');
+        this.settlementsIn = this.settlements.filter(s => s.type === SettlementType.IN);
+        this.settlementsOut = this.settlements.filter(s => s.type === SettlementType.OUT);
       },
       error: (err) => {
         console.log(err);
@@ -210,7 +213,7 @@ export class SettlementsComponent implements OnInit {
   openDialog(emitSettlementPreviewType: EmitSettlementPreviewType): void {
     switch (emitSettlementPreviewType.buttonClickType) {
       case 'refresh': {
-        this.onRefreshPriceClick([emitSettlementPreviewType?.settlement?._id!]);
+        this.onRefreshPriceClick([(emitSettlementPreviewType?.settlement as SettlementSaving)?._id!]);
         break;
       }
       case 'unrealized-profit': {
@@ -218,6 +221,10 @@ export class SettlementsComponent implements OnInit {
         break;
       }
       case 'delete': {
+        if (emitSettlementPreviewType.priceType !== 'save') {
+          this.confirmDeleteSettlement(emitSettlementPreviewType.settlement as Settlement);
+          break;
+        }
         this.confirmationService.confirm({
           message: this.translateService.instant('global.questions.deleteConfirmation'),
           header: this.translateService.instant('global.header.confirm'),
@@ -226,11 +233,7 @@ export class SettlementsComponent implements OnInit {
           rejectIcon: "none",
           rejectButtonStyleClass: "p-button-text",
           accept: () => {
-            if (emitSettlementPreviewType.priceType === 'save') {
-              this.deleteSettlementSaving(emitSettlementPreviewType.settlement._id!);
-            } else {
-              this.deleteSettlement(emitSettlementPreviewType.settlement._id!);
-            }
+            this.deleteSettlementSaving((emitSettlementPreviewType.settlement as SettlementSaving)._id!);
           },
           key: 'mainDialog'
         });
@@ -286,15 +289,56 @@ export class SettlementsComponent implements OnInit {
     });
   }
 
-  deleteSettlement(id: string): void {
-    this.settlementsService.deleteSettlement(id).subscribe({
-      next: (res) => {
-        const fromDate = DateUtil.getFirstDayOfMonth(this.date);
-        const toDate = DateUtil.getLastDayOfMonth(this.date);
-        this.loadSettlements(fromDate, toDate);
+  /**
+   * Asks for confirmation. For an entry of a series the user chooses between this month only
+   * and the whole series; closing the dialog cancels the delete.
+   */
+  private confirmDeleteSettlement(settlement: Settlement): void {
+    if (!settlement.editable) {
+      return;
+    }
+    const baseOptions = {
+      header: this.translateService.instant('global.header.confirm'),
+      icon: 'pi pi-info-circle',
+      key: 'mainDialog'
+    };
+    if (settlement.seriesId) {
+      this.confirmationService.confirm({
+        ...baseOptions,
+        message: this.translateService.instant('settlement.messages.deleteSeriesQuestion'),
+        acceptLabel: this.translateService.instant('settlement.buttons.deleteSeries'),
+        rejectLabel: this.translateService.instant('settlement.buttons.deleteSingle'),
+        acceptIcon: 'pi pi-trash',
+        rejectIcon: 'none',
+        rejectButtonStyleClass: 'p-button-outlined',
+        accept: () => this.deleteSettlement(settlement.id, UpdateScope.SERIES),
+        reject: (type: ConfirmEventType) => {
+          if (type === ConfirmEventType.REJECT) {
+            this.deleteSettlement(settlement.id, UpdateScope.SINGLE);
+          }
+        }
+      });
+    } else {
+      this.confirmationService.confirm({
+        ...baseOptions,
+        message: this.translateService.instant('global.questions.deleteConfirmation'),
+        acceptIcon: 'pi pi-check',
+        rejectIcon: 'none',
+        rejectButtonStyleClass: 'p-button-text',
+        accept: () => this.deleteSettlement(settlement.id, UpdateScope.SINGLE)
+      });
+    }
+  }
+
+  deleteSettlement(id: string, scope: UpdateScope = UpdateScope.SINGLE): void {
+    this.settlementsService.deleteSettlement(id, scope).subscribe({
+      next: () => {
+        this.loadSettlements();
       },
       error: (err) => {
         console.log(err);
+        this.sharedMessageService.showErrorMessage(
+          new SharedMessage('global.messages.error', err?.error?.detail ?? 'global.messages.errorDetails'));
       }
     });
   }
@@ -313,10 +357,8 @@ export class SettlementsComponent implements OnInit {
   }
 
   onDialogResponse(res: any): void {
-    if (res.save) {
-      const fromDate = DateUtil.getFirstDayOfMonth(this.date);
-      const toDate = DateUtil.getLastDayOfMonth(this.date);
-      this.loadSettlements(fromDate, toDate);
+    if (res?.save) {
+      this.loadSettlements();
       this.refreshData();
     }
   }
@@ -329,13 +371,15 @@ export class SettlementsComponent implements OnInit {
       this.refreshData();
     }
     if (res?.sell) {
-      const fromDate = DateUtil.getFirstDayOfMonth(this.date);
-      const toDate = DateUtil.getLastDayOfMonth(this.date);
-      this.loadSettlements(fromDate, toDate);
+      this.loadSettlements();
     }
   }
 
   private openSettlementDialog(emitSettlementPreviewType: EmitSettlementPreviewType): void {
+    const settlement = emitSettlementPreviewType.settlement as Settlement | undefined;
+    if (emitSettlementPreviewType.buttonClickType === 'edit' && (!settlement || !settlement.editable)) {
+      return;
+    }
     const ref = this.dialogService.open(SettlementDialogComponent, {
       header: this.getSettlementDialogHeader(emitSettlementPreviewType.buttonClickType, emitSettlementPreviewType.priceType),
       data: {

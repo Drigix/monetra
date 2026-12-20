@@ -42,7 +42,7 @@
             icon="pi pi-pencil"
             [rounded]="true"
             [text]="true"
-            [disabled]="!selectedSettlement"
+            [disabled]="!isEditable(selectedSettlement)"
             pTooltip="Edytuj"
             tooltipPosition="top"
             (onClick)="onButtonClick('edit')"
@@ -53,7 +53,7 @@
             icon="pi pi-trash"
             [rounded]="true"
             [text]="true"
-            [disabled]="!selectedSettlement"
+            [disabled]="!isEditable(selectedSettlement)"
             pTooltip="Usuń"
             tooltipPosition="top"
             (onClick)="onButtonClick('delete')"
@@ -112,6 +112,13 @@
               <i class="pi pi-external-link"></i>
             </a>
 
+            @if (!isEditable(settlement)) {
+              <i
+                class="pi pi-lock"
+                [title]="'settlement.messages.readOnly' | translate"
+              ></i>
+            }
+
             <span
               class="settlement-description-text"
               [class.settlement-description-with-link]="settlement.linkUrl"
@@ -132,8 +139,8 @@
 
             <span>
               {{
-                settlement.price! * (settlement?.amount ?? 1)
-                  | currency:'PLN':'symbol-narrow':'2.0'
+                getValue(settlement)
+                  | currency:getCurrency(settlement):'symbol-narrow':'2.0'
               }}
             </span>
           </div>

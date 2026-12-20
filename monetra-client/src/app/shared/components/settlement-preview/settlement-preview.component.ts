@@ -13,13 +13,13 @@ import {SettlementSaving} from "@entities/settlement-saving.model";
 })
 export class SettlementPreviewComponent implements OnChanges {
 
-  @Input() settlements: Settlement[] | SettlementSaving[] = [];
+  @Input() settlements: (Settlement | SettlementSaving)[] = [];
   @Input() selectedSettlement?: Settlement | SettlementSaving;
   @Input() priceType?: PriceType;
 
   @Output() emitButtonClick = new EventEmitter<EmitSettlementPreviewType>();
 
-  handleSettlements: Settlement[] | SettlementSaving[] = [];
+  handleSettlements: (Settlement | SettlementSaving)[] = [];
   searchInput?: string;
 
   constructor() { }
@@ -96,9 +96,31 @@ export class SettlementPreviewComponent implements OnChanges {
   countAllPrices(): number {
     let sum = 0;
     this.settlements.forEach((settlement) => {
-      sum += settlement.price! * (settlement?.amount ?? 1);
+      sum += this.getValue(settlement);
     });
     return sum;
+  }
+
+  /** Value of one entry: amount for incomes/expenses, price * amount for savings. */
+  getValue(settlement: Settlement | SettlementSaving): number {
+    if (this.priceType === 'save') {
+      const saving = settlement as SettlementSaving;
+      return (saving.price ?? 0) * (saving.amount ?? 1);
+    }
+    return (settlement as Settlement).amount ?? 0;
+  }
+
+  /** Currency of one entry; savings are shown in PLN as before. */
+  getCurrency(settlement: Settlement | SettlementSaving): string {
+    return this.priceType === 'save' ? 'PLN' : ((settlement as Settlement).currency ?? 'PLN');
+  }
+
+  /** False for entries created from an investment sale (read only). */
+  isEditable(settlement?: Settlement | SettlementSaving): boolean {
+    if (!settlement) {
+      return false;
+    }
+    return this.priceType === 'save' || (settlement as Settlement).editable !== false;
   }
 
   goToLink(linkUrl: string): void {
