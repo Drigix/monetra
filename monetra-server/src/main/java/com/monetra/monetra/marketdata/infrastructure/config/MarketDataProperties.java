@@ -20,8 +20,7 @@ import java.util.Map;
 public record MarketDataProperties(@DefaultValue("60s") Duration cacheTtl,
                                    @DefaultValue("10s") Duration timeout,
                                    @DefaultValue Provider twelveData,
-                                   @DefaultValue Provider finnhub,
-                                   @DefaultValue Provider stooq,
+                                   @DefaultValue Provider yahooFinance,
                                    Map<InstrumentMarket, List<PriceOrigin>> chains) {
 
     public MarketDataProperties {

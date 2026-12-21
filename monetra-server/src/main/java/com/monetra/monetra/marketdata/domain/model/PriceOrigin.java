@@ -7,6 +7,5 @@ public enum PriceOrigin {
     /** Typed in by the user (also the starting price of a new instrument). */
     MANUAL,
     TWELVE_DATA,
-    FINNHUB,
-    STOOQ
+    YAHOO_FINANCE
 }

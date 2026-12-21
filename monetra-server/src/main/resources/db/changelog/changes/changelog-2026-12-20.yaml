@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-20-01-instrument-price-origin-yahoo-finance
+      author: Drigix
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE instrument DROP CONSTRAINT ck_instrument_price_origin;
+              UPDATE instrument SET price_origin = 'MANUAL' WHERE price_origin IN ('FINNHUB', 'STOOQ');
+              ALTER TABLE instrument
+                ADD CONSTRAINT ck_instrument_price_origin CHECK (price_origin IN ('MANUAL', 'TWELVE_DATA', 'YAHOO_FINANCE'));

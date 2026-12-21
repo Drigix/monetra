@@ -8,7 +8,7 @@ import java.util.Optional;
 
 /**
  * One market data provider. Each provider has its own symbol format, so it turns the market and code
- * into its symbol itself (e.g. {@code XTB} on GPW is {@code xtb} in Stooq).
+ * into its symbol itself (e.g. {@code XTB} on GPW is {@code XTB.WA} in Yahoo Finance).
  */
 public interface PriceProviderClient {
 
