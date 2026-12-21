@@ -1,10 +1,10 @@
 import { Settlement } from "@entities/settlement.model";
+import { Investment } from "@entities/investment.model";
 import { ButtonClickType } from "./button-click.types";
 import { PriceType } from "./price.types";
-import {SettlementSaving} from "@entities/settlement-saving.model";
 
 export type EmitSettlementPreviewType = {
   buttonClickType: ButtonClickType;
-  settlement: Settlement | SettlementSaving;
+  settlement: Settlement | Investment;
   priceType: PriceType
 };

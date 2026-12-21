@@ -1,37 +1,49 @@
-<div class="grid justify-content-center align-content-center gap-3">
-  <div class="col-5 summarize-prize-buy flex flex-column p-3">
-    <label class="label-field">{{'settlement.unrealizedProfit.investmentPrice' | translate}}</label>
-    <span class="span-field">
-      {{collectedBuyPrizes | currency:'PLN':'symbol-narrow': '2.0'}}
-    </span>
+@for (total of totals; track total.currency) {
+<div class="grid justify-content-center align-content-center gap-3 mb-2">
+  <div class="col-12 md:col-3 summarize-prize-buy flex flex-column p-3">
+    <label class="label-field">{{ 'settlement.unrealizedProfit.investmentPrice' | translate }}</label>
+    <span class="span-field">{{ total.purchaseValue | currency:total.currency:'symbol-narrow':'1.2-2' }}</span>
   </div>
-  <div class="col-5 summarize-prize-in flex flex-column p-3">
-    <label class="label-field">{{'settlement.unrealizedProfit.currentInvestmentPrice' | translate}}</label>
+  <div class="col-12 md:col-3 summarize-prize-in flex flex-column p-3">
+    <label class="label-field">{{ 'settlement.unrealizedProfit.currentInvestmentPrice' | translate }}</label>
+    <span class="span-field">{{ total.currentValue | currency:total.currency:'symbol-narrow':'1.2-2' }}</span>
+  </div>
+  <div class="col-12 md:col-3 flex flex-column p-3"
+    [ngClass]="total.profit >= 0 ? 'summarize-prize-in' : 'summarize-prize-out'">
+    <label class="label-field">{{ 'investment.profit' | translate }}</label>
     <span class="span-field">
-      {{collectedCurrentPrizes | currency:'PLN':'symbol-narrow': '2.0'}}
+      {{ total.profit | currency:total.currency:'symbol-narrow':'1.2-2' }} ({{ total.profitPercent | number:'1.2-2' }}%)
     </span>
   </div>
 </div>
- <p-accordion class="w-full max-w-md">
-    <p-accordion-panel value="0">
-        <p-accordion-header>{{'settlement.unrealizedProfit.showDetails' | translate}}</p-accordion-header>
-        <p-accordion-content>
-                @for(unrealizedProfit of unrealizedProfitData; track unrealizedProfit.savingType) {
-                  <div class="flex justify-content-center align-content-center gap-3 m-2">
-                    <div class="summarize-prize-buy flex flex-column p-3">
-                      <label class="label-field">{{'settlement.savingTypes.' + unrealizedProfit.savingType | translate}}</label>
-                      <span class="span-field">
-                        {{unrealizedProfit.buyPrice| currency:'PLN':'symbol-narrow': '2.0'}}
-                      </span>
-                    </div>
-                    <div class="summarize-prize-in flex flex-column p-3">
-                      <label class="label-field">{{'settlement.savingTypes.' + unrealizedProfit.savingType | translate}}</label>
-                      <span class="span-field">
-                        {{unrealizedProfit.currentPrice | currency:'PLN':'symbol-narrow': '2.0'}}
-                      </span>
-                    </div>
-                  </div>
-                }
-        </p-accordion-content>
+} @empty {
+<div class="text-center p-3">{{ 'investment.messages.noInvestments' | translate }}</div>
+}
+
+@if (items.length > 0) {
+<p-accordion class="w-full">
+  <p-accordion-panel value="0">
+    <p-accordion-header>{{ 'settlement.unrealizedProfit.showDetails' | translate }}</p-accordion-header>
+    <p-accordion-content>
+      @for (item of items; track item.type + item.currency) {
+      <div class="flex flex-wrap justify-content-center align-content-center gap-3 m-2">
+        <div class="summarize-prize-buy flex flex-column p-3">
+          <label class="label-field">{{ typeLabelKey(item.type) | translate }}</label>
+          <span class="span-field">{{ item.purchaseValue | currency:item.currency:'symbol-narrow':'1.2-2' }}</span>
+        </div>
+        <div class="summarize-prize-in flex flex-column p-3">
+          <label class="label-field">{{ typeLabelKey(item.type) | translate }}</label>
+          <span class="span-field">{{ item.currentValue | currency:item.currency:'symbol-narrow':'1.2-2' }}</span>
+        </div>
+        <div class="flex flex-column p-3" [ngClass]="item.profit >= 0 ? 'summarize-prize-in' : 'summarize-prize-out'">
+          <label class="label-field">{{ 'investment.profit' | translate }}</label>
+          <span class="span-field">
+            {{ item.profit | currency:item.currency:'symbol-narrow':'1.2-2' }} ({{ item.profitPercent | number:'1.2-2' }}%)
+          </span>
+        </div>
+      </div>
+      }
+    </p-accordion-content>
   </p-accordion-panel>
 </p-accordion>
+}

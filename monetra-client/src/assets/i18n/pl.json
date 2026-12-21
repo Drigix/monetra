@@ -144,5 +144,44 @@
       "refreshPriceSuccess": "Cena spółki została zaaktualizowana",
       "refreshPriceFailed": "Nie udało się pobrać aktualnej ceny części instrumentów"
     }
+  },
+  "investment": {
+    "purchaseDate": "Data zakupu",
+    "purchaseValue": "Wartość zakupu",
+    "principal": "Kapitał",
+    "cashAmount": "Kwota",
+    "averagePurchasePrice": "Średnia cena zakupu",
+    "priceSource": "Źródło ceny",
+    "instrumentCode": "Instrument",
+    "priceRefreshUrl": "Link do odświeżania ceny",
+    "annualRate": "Oprocentowanie roczne",
+    "capitalization": "Kapitalizacja",
+    "maturityDate": "Data zapadalności",
+    "currentValue": "Aktualna wartość",
+    "profit": "Zysk / strata",
+    "realizedProfit": "Zrealizowany zysk / strata",
+    "lastUnitPrice": "Ostatnia cena jednostkowa",
+    "saleValue": "Wartość sprzedaży",
+    "priceSources": {
+      "INSTRUMENT": "Instrument z notowań",
+      "LINK": "Link do ceny",
+      "MANUAL": "Cena wpisywana ręcznie"
+    },
+    "capitalizations": {
+      "MONTHLY": "Miesięczna",
+      "QUARTERLY": "Kwartalna",
+      "SEMI_ANNUAL": "Półroczna",
+      "ANNUAL": "Roczna",
+      "AT_MATURITY": "Na koniec okresu"
+    },
+    "messages": {
+      "refreshPriceFailed": "Nie udało się pobrać ceny z linku",
+      "noSales": "Brak sprzedanych inwestycji w wybranym roku",
+      "noInvestments": "Brak aktywnych inwestycji"
+    },
+    "views": {
+      "chart": "Wykres",
+      "table": "Tabela"
+    }
   }
 }

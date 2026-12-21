@@ -1,19 +1,34 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { NewSettlementSaving, SettlementSaving } from '@entities/settlement-saving.model';
-import { ButtonClickType } from '@entities/types/button-click.types';
-import { PriceType } from '@entities/types/price.types';
-import { SettlementSavingService } from '@services/settlement-saving.service';
-import { DateUtil } from '@shared/date/date.util';
+import { HttpErrorResponse } from '@angular/common/http';
+import { TranslateService } from '@ngx-translate/core';
+import { ConfirmationService } from 'primeng/api';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ConfirmationService, MessageService } from "primeng/api";
-import { TranslateService } from "@ngx-translate/core";
+import { Currency } from '@entities/enums/currency.enum';
+import { InvestmentType } from '@entities/enums/investment-type.enum';
+import { PriceSourceKind } from '@entities/enums/price-source-kind.enum';
+import { ValuationKind } from '@entities/enums/valuation-kind.enum';
 import { Instrument } from '@entities/instrument.model';
-import { InstrumentType } from '@entities/enums/instrument-type.enum';
+import { Investment, InvestmentValuationFields } from '@entities/investment.model';
+import { ProblemDetail } from '@entities/problem-detail.model';
+import { SharedMessage } from '@entities/shared-message.model';
+import { InvestmentService } from '@services/investment.service';
 import { MarketDataService } from '@services/market-data.service';
+import { SharedMessageService } from '@services/shared-message.service';
+import { DateUtil } from '@shared/date/date.util';
 import { StringUtils } from '@shared/utils/string.utils';
-import { SAVING_TYPE_LIST } from 'src/app/models/constans/saving-type.const';
+import {
+  capitalizationList,
+  INVESTMENT_TYPE_RULES,
+  investmentTypeList,
+  priceSourceList
+} from 'src/app/models/constans/investment-type.const';
 import { DropdownItem } from 'src/app/models/dropdown-item.model';
+
+export interface InvestmentDialogResult {
+  save: boolean;
+  sold?: boolean;
+}
 
 @Component({
   selector: 'app-settlement-saving-dialog',
@@ -23,212 +38,324 @@ import { DropdownItem } from 'src/app/models/dropdown-item.model';
 })
 export class SettlementSavingDialogComponent implements OnInit {
 
-  formGroup!: FormGroup;
-  date = new Date();
-  priceType?: PriceType;
-  dialogType?: ButtonClickType;
-  savingTypes: DropdownItem[] = SAVING_TYPE_LIST;
-  stockCompanies: Instrument[] = [];
-  isStockChoose = false;
-  isCryptoChoose = false;
-  isSellActionChoose = false;
+  readonly currencies = Object.values(Currency);
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private ref: DynamicDialogRef,
-    private config: DynamicDialogConfig,
-    private settlementsSavingService: SettlementSavingService,
-    private cd: ChangeDetectorRef,
-    private confirmationService: ConfirmationService,
-    private translationService: TranslateService,
-    private messageService: MessageService,
-    private marketDataService: MarketDataService
-  ) { }
+  formGroup!: FormGroup;
+  saleForm!: FormGroup;
+  investment?: Investment;
+  sellMode = false;
+  saving = false;
+
+  investmentTypes: DropdownItem[] = [];
+  priceSources: DropdownItem[] = [];
+  capitalizations: DropdownItem[] = [];
+  instruments: Instrument[] = [];
+
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly ref = inject(DynamicDialogRef);
+  private readonly config = inject(DynamicDialogConfig);
+  private readonly investmentService = inject(InvestmentService);
+  private readonly marketDataService = inject(MarketDataService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly translateService = inject(TranslateService);
+  private readonly sharedMessageService = inject(SharedMessageService);
+
 
   ngOnInit(): void {
-    this.initTranslations();
-    this.createFormGroup();
-    this.loadPageValues();
+    if (this.config.data.clickType === 'edit') {
+      this.investment = this.config.data.selectedSettlement;
+    }
+    this.investmentTypes = this.translate(investmentTypeList());
+    this.capitalizations = this.translate(capitalizationList());
+    this.createForms();
+    if (this.investment) {
+      this.fillForms(this.investment);
+    }
+    this.onTypeChange();
   }
 
-  initTranslations(): void {
-    this.savingTypes.forEach((item) => {
-      item.name = this.translationService.instant(item.name);
-    });
+  get isEdit(): boolean {
+    return !!this.investment;
   }
 
-  loadPageValues(): void {
-    this.dialogType = this.config.data.clickType;
-    const priceType = this.config.data.priceType;
-    const date = DateUtil.getFirstDayOfMonth(this.config.data.date);
-    const settlement: SettlementSaving = this.config.data.selectedSettlement;
-    if (this.dialogType === 'edit' && settlement) {
-      this.formGroup.patchValue({
-        id: settlement._id,
-        stockSymbol: settlement.stockSymbol,
-        date: new Date(settlement.date!),
-        dateTo: settlement.dateTo ? new Date(settlement.dateTo) : null,
-        priceType: settlement.priceType,
-        description: settlement.description,
-        linkUrl: settlement.linkUrl,
-        refreshPriceUrl: settlement.refreshPriceUrl,
-        quantity: settlement.quantity,
-        price: settlement.price,
-        currentPrice: settlement.currentPrice,
-        stockBuyPriceAverage: settlement.stockBuyPriceAverage,
-        savingType: settlement.savingType,
-        percent: settlement.percent,
-        percentPeriod: settlement.percentPeriod,
-        amount: settlement?.amount ?? 1
-      });
-      this.onSavingTypeChange(settlement.savingType!);
-    } else {
-      this.formGroup.removeControl('id');
-      this.formGroup.patchValue({
-        date: this.date,
-        priceType
-      });
+  get type(): InvestmentType | null {
+    return this.formGroup.get('type')!.value;
+  }
+
+  get isMarket(): boolean {
+    return this.valuationKind() === ValuationKind.MARKET;
+  }
+
+  get isInterest(): boolean {
+    return this.valuationKind() === ValuationKind.INTEREST;
+  }
+
+  get usesInstrument(): boolean {
+    return this.isMarket && this.formGroup.get('priceSource')!.value === PriceSourceKind.INSTRUMENT;
+  }
+
+  get usesLink(): boolean {
+    return this.isMarket && this.formGroup.get('priceSource')!.value === PriceSourceKind.LINK;
+  }
+
+  /** The purchase value means the principal for bonds and deposits and the amount for cash. */
+  get purchaseValueLabel(): string {
+    if (this.isInterest) {
+      return 'investment.principal';
+    }
+    return this.isMarket || !this.type ? 'investment.purchaseValue' : 'investment.cashAmount';
+  }
+
+  get canSell(): boolean {
+    return !!this.investment?.sellable;
+  }
+
+  get canRefreshPrice(): boolean {
+    return this.investment?.priceSource === PriceSourceKind.LINK;
+  }
+
+  /** Called when the type changes: offers its price sources and shows only its fields. */
+  onTypeChange(): void {
+    const rule = this.type ? INVESTMENT_TYPE_RULES[this.type] : null;
+    this.priceSources = this.translate(priceSourceList(rule?.priceSources ?? []));
+
+    const priceSource = this.formGroup.get('priceSource')!;
+    if (rule && !rule.priceSources.includes(priceSource.value)) {
+      priceSource.setValue(rule.priceSources[0] ?? null);
+    }
+    this.updateControls();
+    if (this.isMarket) {
+      this.loadInstruments();
     }
   }
 
-  createFormGroup(): void {
-    this.formGroup = this.formBuilder.group({
-      id: new FormControl(null),
-      date: new FormControl(this.date, Validators.required),
-      dateTo: new FormControl(null),
-      stockSymbol: new FormControl(null),
-      description: new FormControl('', Validators.required),
-      linkUrl: new FormControl(null),
-      refreshPriceUrl: new FormControl(null),
-      quantity: new FormControl(null),
-      price: new FormControl(0, Validators.required),
-      currentPrice: new FormControl(0),
-      stockBuyPriceAverage: new FormControl(null),
-      savingType: new FormControl('', Validators.required),
-      percent: new FormControl(0, Validators.required),
-      percentPeriod: new FormControl(0, Validators.required),
-      priceType: new FormControl('', Validators.required),
-      amount: new FormControl(1),
-      sellDate: new FormControl(new Date())
-    });
+  onPriceSourceChange(): void {
+    this.updateControls();
   }
 
-  onSavingTypeChange(value?: string) {
-    if (value === 'stock' || value === 'gold' || value === 'silver') {
-      this.isStockChoose = true;
-      if (this.stockCompanies.length === 0) {
-        this.loadStockCompanies();
-      }
-      this.cd.detectChanges();
-    } else if (value === 'crypto') {
-      this.isCryptoChoose = true;
-    } else {
-      this.isStockChoose = false;
-      this.isCryptoChoose = false;
+  /** Suggests the instrument name as the description when it is still empty. */
+  onInstrumentChange(): void {
+    const description = this.formGroup.get('description')!;
+    const instrument = this.instruments.find(i => i.code === this.formGroup.get('instrumentCode')!.value);
+    if (instrument && StringUtils.isEmpty(description.value)) {
+      description.setValue(instrument.name);
     }
+  }
 
+  onSave(): void {
+    if (this.saving) {
+      return;
+    }
+    if (this.sellMode) {
+      this.confirmSell();
+    } else if (this.investment) {
+      this.update(this.investment.id);
+    } else {
+      this.create();
+    }
   }
 
   onCloseDialog(): void {
-    if (this.isSellActionChoose) {
-      this.isSellActionChoose = false;
+    if (this.sellMode) {
+      this.sellMode = false;
     } else {
       this.ref.close();
     }
   }
 
-  onSave(): void {
-    if (this.isCryptoChoose || this.isStockChoose) {
-      this.formGroup.get('dateTo')?.setValue(null);
-    }
-    if (this.dialogType === 'add') {
-      const value: NewSettlementSaving = Object.assign(this.formGroup.getRawValue() as NewSettlementSaving);
-      this.settlementsSavingService.createSettlementSaving(value).subscribe({
-        next: () => {
-          this.ref.close({ save: true });
-        },
-        error: (err) => {
-          console.log(err);
-        }
-      });
-    } else if (this.dialogType === 'edit') {
-      const value = Object.assign(this.formGroup.getRawValue() as SettlementSaving);
-      if (this.isSellActionChoose) {
-        this.sellAction(value);
-      } else {
-        this.settlementsSavingService.updateSettlementSaving(value.id, value).subscribe({
-          next: () => {
-            this.ref.close({ save: true });
-          },
-          error: (err) => {
-            console.log(err);
-          }
-        });
-      }
-    }
-  }
-
-  onSellButtonClick(): void {
-    this.isSellActionChoose = true;
+  onSellClick(): void {
+    this.sellMode = true;
   }
 
   onRefreshPriceClick(): void {
-    const value = Object.assign(this.formGroup.getRawValue() as SettlementSaving);
-    this.settlementsSavingService.refreshPrices([value.id]).subscribe({
+    const id = this.investment!.id;
+    this.saving = true;
+    this.investmentService.refreshLinkPrices([id]).subscribe({
       next: (res) => {
-        this.messageService.add({
-          severity: 'success',
-          summary: this.translationService.instant('global.messages.success'),
-          detail: this.translationService.instant('settlement.messages.refreshPriceSuccess')
-        });
-        this.ref.close({ save: true });
+        this.saving = false;
+        if (res.failed.includes(id)) {
+          this.sharedMessageService.showErrorMessage(
+            new SharedMessage('global.messages.error', 'investment.messages.refreshPriceFailed'));
+        } else {
+          this.sharedMessageService.showSuccessMessage(
+            new SharedMessage('global.messages.success', 'settlement.messages.refreshPriceSuccess'));
+          this.ref.close({ save: true });
+        }
       },
-      error: (err) => {
-        console.error(err);
-      }
-    })
+      error: (err: HttpErrorResponse) => this.handleError(err)
+    });
   }
 
-  onStockSymbolChange(): void {
-    if (StringUtils.isEmpty(this.formGroup.get('description')?.getRawValue())) {
-      const stockSymbol = this.formGroup.get('stockSymbol')?.getRawValue();
-      const stockComapny = stockSymbol !== null ? this.stockCompanies.find(s => stockSymbol === s.code) : null;
-      if (stockComapny) {
-        this.formGroup.get('description')?.setValue(stockComapny.name);
-      }
+  /** Server error message for the control, if any. */
+  serverError(controlName: string): string | null {
+    const form = this.sellMode ? this.saleForm : this.formGroup;
+    return form.get(controlName)?.errors?.['server'] ?? null;
+  }
+
+  private createForms(): void {
+    this.formGroup = this.formBuilder.group({
+      type: new FormControl<InvestmentType | null>(null, Validators.required),
+      description: new FormControl<string>('', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]),
+      linkUrl: new FormControl<string | null>(null, Validators.maxLength(300)),
+      purchaseDate: new FormControl<Date>(new Date(), Validators.required),
+      currency: new FormControl<Currency>(Currency.PLN, Validators.required),
+      purchaseValue: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
+      // market
+      averagePurchasePrice: new FormControl<number | null>(null, Validators.required),
+      priceSource: new FormControl<PriceSourceKind | null>(null, Validators.required),
+      instrumentCode: new FormControl<string | null>(null, Validators.required),
+      priceRefreshUrl: new FormControl<string | null>(null, [Validators.required, Validators.maxLength(300)]),
+      // bonds and deposits
+      annualRate: new FormControl<number | null>(null, [Validators.required, Validators.min(0), Validators.max(100)]),
+      capitalization: new FormControl<string | null>(null, Validators.required),
+      maturityDate: new FormControl<Date | null>(null, Validators.required)
+    });
+    this.saleForm = this.formBuilder.group({
+      saleValue: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+      saleDate: new FormControl<Date>(new Date(), Validators.required)
+    });
+  }
+
+  private fillForms(investment: Investment): void {
+    this.formGroup.patchValue({
+      type: investment.type,
+      description: investment.description,
+      linkUrl: investment.linkUrl,
+      purchaseDate: DateUtil.fromIsoDate(investment.purchaseDate),
+      currency: investment.currency,
+      purchaseValue: investment.purchaseValue,
+      averagePurchasePrice: investment.averagePurchasePrice,
+      priceSource: investment.priceSource,
+      instrumentCode: investment.instrumentCode,
+      priceRefreshUrl: investment.priceRefreshUrl,
+      annualRate: investment.annualRate,
+      capitalization: investment.capitalization,
+      maturityDate: investment.maturityDate ? DateUtil.fromIsoDate(investment.maturityDate) : null
+    });
+    this.saleForm.patchValue({ saleValue: investment.currentValue });
+  }
+
+  /**
+   * Hidden fields are disabled, so they are not validated. When editing, the server does not allow
+   * changing the type, currency, price source and instrument, so these stay disabled.
+   */
+  private updateControls(): void {
+    this.setEnabled('type', !this.isEdit);
+    this.setEnabled('currency', !this.isEdit);
+    this.setEnabled('averagePurchasePrice', this.isMarket);
+    this.setEnabled('priceSource', this.isMarket && !this.isEdit);
+    this.setEnabled('instrumentCode', this.usesInstrument && !this.isEdit);
+    this.setEnabled('priceRefreshUrl', this.usesLink);
+    this.setEnabled('annualRate', this.isInterest);
+    this.setEnabled('capitalization', this.isInterest);
+    this.setEnabled('maturityDate', this.isInterest);
+  }
+
+  private setEnabled(controlName: string, enabled: boolean): void {
+    const control = this.formGroup.get(controlName)!;
+    if (enabled) {
+      control.enable({ emitEvent: false });
+    } else {
+      control.disable({ emitEvent: false });
     }
   }
 
-  private sellAction(value: any): void {
+  private create(): void {
+    const value = this.formGroup.getRawValue();
+    this.saving = true;
+    this.investmentService.createInvestment({
+      type: value.type,
+      description: value.description.trim(),
+      linkUrl: StringUtils.isEmpty(value.linkUrl) ? null : value.linkUrl.trim(),
+      purchaseDate: DateUtil.simpleDateFormatter(value.purchaseDate),
+      ...this.valuationFields(value)
+    }).subscribe({
+      next: () => this.ref.close({ save: true }),
+      error: (err: HttpErrorResponse) => this.handleError(err)
+    });
+  }
+
+  private update(id: string): void {
+    const value = this.formGroup.getRawValue();
+    this.saving = true;
+    this.investmentService.updateInvestment(id, {
+      description: value.description.trim(),
+      linkUrl: StringUtils.isEmpty(value.linkUrl) ? null : value.linkUrl.trim(),
+      purchaseDate: DateUtil.simpleDateFormatter(value.purchaseDate),
+      ...this.valuationFields(value)
+    }).subscribe({
+      next: () => this.ref.close({ save: true }),
+      error: (err: HttpErrorResponse) => this.handleError(err)
+    });
+  }
+
+  /** Valuation fields of the request; fields that do not belong to the type are sent as null. */
+  private valuationFields(value: any): InvestmentValuationFields {
+    return {
+      currency: value.currency,
+      purchaseValue: value.purchaseValue,
+      averagePurchasePrice: this.isMarket ? value.averagePurchasePrice : null,
+      priceSource: this.isMarket ? value.priceSource : null,
+      instrumentCode: this.usesInstrument ? value.instrumentCode : null,
+      priceRefreshUrl: this.usesLink ? value.priceRefreshUrl : null,
+      annualRate: this.isInterest ? value.annualRate : null,
+      capitalization: this.isInterest ? value.capitalization : null,
+      maturityDate: this.isInterest ? DateUtil.simpleDateFormatter(value.maturityDate) : null
+    };
+  }
+
+  private confirmSell(): void {
+    const id = this.investment!.id;
+    const value = this.saleForm.getRawValue();
     this.confirmationService.confirm({
-      header: this.translationService.instant('global.header.confirm'),
-      message: this.translationService.instant('settlement.messages.sellConfirmation'),
+      header: this.translateService.instant('global.header.confirm'),
+      message: this.translateService.instant('settlement.messages.sellConfirmation'),
       icon: 'pi pi-info-circle',
-      acceptIcon: "pi pi-check",
-      rejectIcon: "pi pi-times",
-      rejectButtonStyleClass: "p-button-text",
+      acceptIcon: 'pi pi-check',
+      rejectIcon: 'pi pi-times',
+      rejectButtonStyleClass: 'p-button-text',
       accept: () => {
-        this.settlementsSavingService.sellSettlementSaving(value.id, value).subscribe({
-          next: () => {
-            this.ref.close({ save: true, sell: true });
-          },
-          error: (err) => {
-            console.log(err);
-          }
+        this.saving = true;
+        this.investmentService.sellInvestment(id, {
+          saleValue: value.saleValue,
+          saleDate: DateUtil.simpleDateFormatter(value.saleDate),
+          currency: this.investment!.currency
+        }).subscribe({
+          next: () => this.ref.close({ save: true, sold: true }),
+          error: (err: HttpErrorResponse) => this.handleError(err)
         });
       },
       key: 'mainDialog'
     });
   }
 
-  private loadStockCompanies(): void {
-    this.marketDataService.getInstruments(InstrumentType.STOCK).subscribe({
-      next: (res) => {
-        this.stockCompanies = res;
-      },
-      error: (err) => {
-        console.error(err);
-      }
+  private loadInstruments(): void {
+    const instrumentType = INVESTMENT_TYPE_RULES[this.type!].instrumentType ?? undefined;
+    this.marketDataService.getInstruments(instrumentType).subscribe({
+      next: (res) => this.instruments = res,
+      error: (err) => console.error(err)
     });
+  }
+
+  /** Shows field violations under the controls and the error detail in a toast. */
+  private handleError(err: HttpErrorResponse): void {
+    this.saving = false;
+    const problem: ProblemDetail | null = err.error && typeof err.error === 'object' ? err.error : null;
+    const form = this.sellMode ? this.saleForm : this.formGroup;
+    problem?.violations?.forEach(violation => {
+      const control = form.get(violation.field);
+      control?.setErrors({ ...(control.errors ?? {}), server: violation.message });
+      control?.markAsTouched();
+    });
+    this.sharedMessageService.showErrorMessage(
+      new SharedMessage('global.messages.error', problem?.detail ?? 'global.messages.errorDetails'));
+  }
+
+  private valuationKind(): ValuationKind | null {
+    return this.type ? INVESTMENT_TYPE_RULES[this.type].valuationKind : null;
+  }
+
+  private translate(items: DropdownItem[]): DropdownItem[] {
+    return items.map(item => new DropdownItem(this.translateService.instant(item.name), item.value));
   }
 }

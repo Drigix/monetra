@@ -1,4 +1,17 @@
-:host ::ng-deep .sell-button .p-button  {
+:host ::ng-deep .investment-actions .p-button {
   width: 150px !important;
   height: 30px !important;
+}
+
+.investment-valuation {
+  border-radius: 6px;
+  background: var(--p-content-hover-background, rgba(0, 0, 0, 0.03));
+}
+
+.investment-profit {
+  color: var(--p-green-500, #22c55e);
+}
+
+.investment-loss {
+  color: var(--p-red-500, #ef4444);
 }

@@ -1,7 +1,9 @@
-import {Component, OnInit} from '@angular/core';
-import {SoldInvestmentService} from "@services/sold-investment.service";
-import {DynamicDialogConfig, DynamicDialogRef} from "primeng/dynamicdialog";
-import {UnrealizedProfitDialogModel} from "@entities/unrealized-profit-dialog.model";
+import { Component, inject, OnInit } from '@angular/core';
+import { DynamicDialogConfig } from 'primeng/dynamicdialog';
+import { Investment } from '@entities/investment.model';
+import { UnrealizedProfitItem, UnrealizedProfitTotal } from '@entities/unrealized-profit-dialog.model';
+import { InvestmentSummaryUtil } from '@shared/utils/investment-summary.util';
+import { investmentTypeLabelKey } from 'src/app/models/constans/investment-type.const';
 
 @Component({
   selector: 'unrealized-profit-dialog',
@@ -10,20 +12,16 @@ import {UnrealizedProfitDialogModel} from "@entities/unrealized-profit-dialog.mo
 })
 export class UnrealizedProfitDialogComponent implements OnInit {
 
-  unrealizedProfitData: UnrealizedProfitDialogModel[] = [];
-  collectedBuyPrizes = 0;
-  collectedCurrentPrizes = 0;
+  readonly typeLabelKey = investmentTypeLabelKey;
 
-  constructor(
-    private config: DynamicDialogConfig
-  ) {
-  }
+  items: UnrealizedProfitItem[] = [];
+  totals: UnrealizedProfitTotal[] = [];
+
+  private readonly config = inject(DynamicDialogConfig);
 
   ngOnInit(): void {
-    this.unrealizedProfitData = this.config.data.unrealizedProfitData;
-    this.unrealizedProfitData.forEach(i => {
-      this.collectedBuyPrizes += i.buyPrice!;
-      this.collectedCurrentPrizes += i.currentPrice!;
-    });
+    const investments: Investment[] = this.config.data?.investments ?? [];
+    this.items = InvestmentSummaryUtil.sumByType(investments);
+    this.totals = InvestmentSummaryUtil.sumByCurrency(this.items);
   }
 }

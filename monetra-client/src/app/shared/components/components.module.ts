@@ -45,6 +45,8 @@ import { InstrumentIconComponent } from './instrument-icon/instrument-icon.compo
 import { PasswordModule } from 'primeng/password';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TagModule } from 'primeng/tag';
+import { TableModule } from 'primeng/table';
+import { SelectButtonModule } from 'primeng/selectbutton';
 
 @NgModule({
   imports: [
@@ -78,7 +80,9 @@ import { TagModule } from 'primeng/tag';
     FileUploadModule,
     PasswordModule,
     CheckboxModule,
-    TagModule
+    TagModule,
+    TableModule,
+    SelectButtonModule
   ],
   exports: [
     CommonModule,
@@ -121,7 +125,9 @@ import { TagModule } from 'primeng/tag';
     InstrumentIconComponent,
     PasswordModule,
     CheckboxModule,
-    TagModule
+    TagModule,
+    TableModule,
+    SelectButtonModule
   ],
   declarations: [
     DateChangerComponent,

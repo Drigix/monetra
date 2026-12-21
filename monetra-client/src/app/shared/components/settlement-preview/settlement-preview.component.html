@@ -3,7 +3,7 @@
   [ngClass]="getComponentStyle('component-price-')"
 >
   <p-fieldset
-    [legend]="(getTitle() | currency:'PLN':'symbol-narrow':'2.0')!"
+    [legend]="getLegend()"
     [toggleable]="true"
   >
     <div class="settlement-preview">
@@ -143,6 +143,15 @@
                   | currency:getCurrency(settlement):'symbol-narrow':'2.0'
               }}
             </span>
+
+            @if (getProfit(settlement); as investment) {
+              <small
+                class="settlement-profit"
+                [ngClass]="investment.profit >= 0 ? 'settlement-profit-plus' : 'settlement-profit-minus'"
+              >
+                {{ investment.profit >= 0 ? '+' : '' }}{{ investment.profitPercent | number:'1.2-2' }}%
+              </small>
+            }
           </div>
 
         </div>

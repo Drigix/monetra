@@ -1,6 +1,68 @@
 <div class="grid">
-  <div class="col-12 flex justify-content-center">
-    <app-date-changer [date]="soldInvestmentsDate!" [dateChangerType]="'year'" (emitDateChange)="loadChartDataset(soldInvestmentsSavingType!, $event)"></app-date-changer>
+  <div class="col-12 flex flex-wrap justify-content-between align-items-center gap-2">
+    <app-date-changer [date]="date" [dateChangerType]="'year'" (emitDateChange)="loadSales($event)"></app-date-changer>
+    <p-selectButton [options]="viewOptions" [(ngModel)]="view" optionLabel="label" optionValue="value"
+      [allowEmpty]="false">
+      <ng-template #item let-option>
+        <i [class]="option.icon"></i>
+        <span class="ml-2">{{ option.label }}</span>
+      </ng-template>
+    </p-selectButton>
   </div>
-  <app-settlement-year-chart class="col-12" [investment]="true" [data]="soldInvestmentsChartDataset!"></app-settlement-year-chart>
+
+  @if (view === 'chart') {
+  <app-settlement-year-chart class="col-12" [investment]="true" [data]="chartData!"></app-settlement-year-chart>
+  }
+
+  @if (view === 'table') {
+  <div class="col-12">
+    <p-table [value]="sales" [loading]="loading" sortField="saleDate" [sortOrder]="-1" [scrollable]="true"
+      styleClass="p-datatable-sm">
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="description">{{ 'settlement.description' | translate }} <p-sortIcon field="description" /></th>
+          <th pSortableColumn="type">{{ 'settlement.savingType' | translate }} <p-sortIcon field="type" /></th>
+          <th pSortableColumn="purchaseDate">{{ 'investment.purchaseDate' | translate }} <p-sortIcon field="purchaseDate" /></th>
+          <th pSortableColumn="saleDate">{{ 'settlement.sellDate' | translate }} <p-sortIcon field="saleDate" /></th>
+          <th pSortableColumn="purchaseValue" class="text-right">{{ 'investment.purchaseValue' | translate }} <p-sortIcon field="purchaseValue" /></th>
+          <th pSortableColumn="saleValue" class="text-right">{{ 'investment.saleValue' | translate }} <p-sortIcon field="saleValue" /></th>
+          <th pSortableColumn="profit" class="text-right">{{ 'investment.profit' | translate }} <p-sortIcon field="profit" /></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-sale>
+        <tr>
+          <td>
+            @if (sale.linkUrl) {
+            <a class="cursor-pointer mr-1" (click)="goToLink(sale.linkUrl)"><i class="pi pi-external-link"></i></a>
+            }
+            {{ sale.description }}
+          </td>
+          <td>{{ typeLabelKey(sale.type) | translate }}</td>
+          <td>{{ toDate(sale.purchaseDate) | date:'dd.MM.yyyy' }}</td>
+          <td>{{ toDate(sale.saleDate) | date:'dd.MM.yyyy' }}</td>
+          <td class="text-right">{{ sale.purchaseValue | currency:sale.currency:'symbol-narrow':'1.2-2' }}</td>
+          <td class="text-right">{{ sale.saleValue | currency:sale.currency:'symbol-narrow':'1.2-2' }}</td>
+          <td class="text-right" [ngClass]="sale.profit >= 0 ? 'sale-profit' : 'sale-loss'">
+            {{ sale.profit | currency:sale.currency:'symbol-narrow':'1.2-2' }}
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #footer>
+        @for (profitSum of profitSums; track profitSum.currency) {
+        <tr>
+          <td colspan="6" class="text-right">{{ 'investment.realizedProfit' | translate }} ({{ profitSum.currency }})</td>
+          <td class="text-right" [ngClass]="profitSum.sum >= 0 ? 'sale-profit' : 'sale-loss'">
+            {{ profitSum.sum | currency:profitSum.currency:'symbol-narrow':'1.2-2' }}
+          </td>
+        </tr>
+        }
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="7" class="text-center">{{ 'investment.messages.noSales' | translate }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  }
 </div>
