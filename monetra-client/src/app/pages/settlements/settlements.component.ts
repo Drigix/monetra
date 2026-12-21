@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Settlement } from '@entities/settlement.model';
 import { EmitSettlementPreviewType } from '@entities/types/emit-types';
 import { DateUtil } from '@shared/date/date.util';
@@ -46,7 +47,6 @@ export class SettlementsComponent implements OnInit {
   settlements: Settlement[] = [];
   settlementsIn: Settlement[] = [];
   settlementsOut: Settlement[] = [];
-  investments: Investment[] = [];
   summarizeProfitGoldPrices: SummarizeSettlement[] = [];
   summarizeProfitSilverPrices: SummarizeSettlement[] = [];
   settlementChartDataWrapperModel: SettlementChartDataWrapperModel = new SettlementChartDataWrapperModel();
@@ -92,6 +92,29 @@ export class SettlementsComponent implements OnInit {
     map(months => this.chartMapper.toYearBar(months)),
   );
 
+  // ----- Investments -------------------------------------------------------------------------
+
+  /** Emits after investments were added, changed, sold or deleted, so the list is fetched again. */
+  private readonly investmentRefresh$ = new BehaviorSubject<void>(undefined);
+
+  /**
+   * Active investments valued today. The list does not depend on the selected month:
+   * the app shows only the current state of investments (no history).
+   */
+  readonly investments = toSignal(
+    this.investmentRefresh$.pipe(
+      switchMap(() => this.investmentService.getActiveInvestments().pipe(
+        catchError(err => {
+          console.error(err);
+          this.sharedMessageService.showErrorMessage(
+            new SharedMessage('global.messages.error', err?.error?.detail ?? 'global.messages.errorDetails'));
+          return of([] as Investment[]);
+        }),
+      )),
+    ),
+    { initialValue: [] as Investment[] },
+  );
+
   ngOnInit(): void {
     this.onDateChange(this.date);
     this.refreshData();
@@ -106,7 +129,6 @@ export class SettlementsComponent implements OnInit {
     this.date = date;
     this.selectedSummaryMonth$.next(DateUtil.toYearMonth(date));
     this.loadSettlements();
-    this.loadInvestments();
   }
 
   /** Date changer above the year chart: only the income/expense year chart. */
@@ -134,19 +156,10 @@ export class SettlementsComponent implements OnInit {
     });
   }
 
-  /** Loads the investments active at the end of the selected month, valued on that day. */
-  loadInvestments(): void {
-    const endOfMonth = new Date(this.date.getFullYear(), this.date.getMonth() + 1, 0);
-    this.investmentService.getActiveInvestments(endOfMonth).subscribe({
-      next: (res) => {
-        this.investments = res;
-      },
-      error: (err) => {
-        console.error(err);
-        this.sharedMessageService.showErrorMessage(
-          new SharedMessage('global.messages.error', err?.error?.detail ?? 'global.messages.errorDetails'));
-      }
-    });
+  /** Fetches the investment list again and reloads the investment charts. */
+  refreshInvestments(): void {
+    this.investmentRefresh$.next();
+    this.refreshData();
   }
 
   openDialog(emitSettlementPreviewType: EmitSettlementPreviewType): void {
@@ -211,7 +224,7 @@ export class SettlementsComponent implements OnInit {
       header: this.translateService.instant('global.header.soldStock'),
       data: {
         type,
-        year: this.date.getFullYear()
+        year: this.selectedYearChartYear$.value
       },
       closable: true,
       width: '70%',
@@ -290,8 +303,7 @@ export class SettlementsComponent implements OnInit {
   deleteInvestment(id: string): void {
     this.investmentService.deleteInvestment(id).subscribe({
       next: () => {
-        this.loadInvestments();
-        this.refreshData();
+        this.refreshInvestments();
       },
       error: (err) => {
         console.log(err);
@@ -311,8 +323,7 @@ export class SettlementsComponent implements OnInit {
   onSavingDialogResponse(res?: InvestmentDialogResult): void {
     this.settlementSavingComponent().selectedSettlement = undefined;
     if (res?.save) {
-      this.loadInvestments();
-      this.refreshData();
+      this.refreshInvestments();
     }
     if (res?.sold) {
       // a sale creates a settlement entry with its profit or loss
@@ -366,8 +377,7 @@ export class SettlementsComponent implements OnInit {
           this.sharedMessageService.showSuccessMessage(new SharedMessage('global.messages.success', 'settlement.messages.refreshPriceSuccess'));
         }
         if (res.refreshed.length > 0) {
-          this.loadInvestments();
-          this.refreshData();
+          this.refreshInvestments();
         }
       },
       error: (err) => {
@@ -380,7 +390,7 @@ export class SettlementsComponent implements OnInit {
     this.dialogService.open(UnrealizedProfitDialogComponent, {
       header: this.translateService.instant('global.header.unrealizedProfit'),
       data: {
-        investments: this.investments
+        investments: this.investments()
       },
       closable: true,
       width: '50%',
