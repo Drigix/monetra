@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Settlement } from '@entities/settlement.model';
 import { EmitSettlementPreviewType } from '@entities/types/emit-types';
 import { DateUtil } from '@shared/date/date.util';
@@ -8,9 +9,10 @@ import { SettlementsService } from '@services/settlement.service';
 import { SummarizeSettlement } from '@entities/summarize-settlement.model';
 import { ConfirmationService, ConfirmEventType } from 'primeng/api';
 import { SettlementSavingDialogComponent } from './settlement-saving-dialog/settlement-saving-dialog.component';
-import { SettlementSavingService } from '@services/settlement-saving.service';
-import { SettlementSaving } from '@entities/settlement-saving.model';
-import { SettlementSavingEnum } from '@entities/enums/settlement-saving.enum';
+import { InvestmentService } from '@services/investment.service';
+import { Investment } from '@entities/investment.model';
+import { InvestmentType } from '@entities/enums/investment-type.enum';
+import { InvestmentDialogResult } from './settlement-saving-dialog/settlement-saving-dialog.component';
 import { TranslateService } from "@ngx-translate/core";
 import { SettlementPreviewComponent } from "@shared/components/settlement-preview/settlement-preview.component";
 import {
@@ -20,12 +22,9 @@ import { ButtonClickType } from "@entities/types/button-click.types";
 import { PriceType } from "@entities/types/price.types";
 import { SharedMessageService } from "@services/shared-message.service";
 import { SharedMessage } from "@entities/shared-message.model";
-import { SettlementYearChartComponent } from "@shared/components/settlement-year-chart/settlement-year-chart.component";
-import { ProfitLineChartComponent } from "@shared/components/profit-line-chart/profit-line-chart.component";
 import {
   UnrealizedProfitDialogComponent
 } from "@pages/settlements/unrealized-profit-dialog/unrealized-profit-dialog.component";
-import { UnrealizedProfitDialogModel } from "@entities/unrealized-profit-dialog.model";
 import { SettlementChartDataWrapperModel } from '@entities/settlement-chart-data-wrapper.model';
 import { CompareYearsDialogComponent } from './compare-years-dialog/compare-years-dialog.component';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, Observable, of, shareReplay, switchMap } from 'rxjs';
@@ -43,16 +42,11 @@ import { MonthlySettlementSummary } from '@entities/settlement-summary.model';
 })
 export class SettlementsComponent implements OnInit {
 
-  settlementSavingComponent = viewChild.required(SettlementPreviewComponent);
-  stockComponent = viewChild.required(SettlementYearChartComponent);
-  goldComponent = viewChild.required(SettlementYearChartComponent);
-  silverComponent = viewChild.required(SettlementYearChartComponent);
-  bondsAndDepositComponent = viewChild.required(ProfitLineChartComponent);
+  settlementSavingComponent = viewChild.required<SettlementPreviewComponent>('settlementSavingComponent');
 
   settlements: Settlement[] = [];
   settlementsIn: Settlement[] = [];
   settlementsOut: Settlement[] = [];
-  settlementsSaving: SettlementSaving[] = [];
   summarizeProfitGoldPrices: SummarizeSettlement[] = [];
   summarizeProfitSilverPrices: SummarizeSettlement[] = [];
   settlementChartDataWrapperModel: SettlementChartDataWrapperModel = new SettlementChartDataWrapperModel();
@@ -61,7 +55,7 @@ export class SettlementsComponent implements OnInit {
 
   private readonly dialogService = inject(DialogService);
   private readonly settlementsService = inject(SettlementsService);
-  private readonly settlementsSavingService = inject(SettlementSavingService);
+  private readonly investmentService = inject(InvestmentService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly translateService = inject(TranslateService);
   private readonly sharedMessageService = inject(SharedMessageService);
@@ -98,20 +92,36 @@ export class SettlementsComponent implements OnInit {
     map(months => this.chartMapper.toYearBar(months)),
   );
 
+  // ----- Investments -------------------------------------------------------------------------
+
+  /** Emits after investments were added, changed, sold or deleted, so the list is fetched again. */
+  private readonly investmentRefresh$ = new BehaviorSubject<void>(undefined);
+
+  /**
+   * Active investments valued today. The list does not depend on the selected month:
+   * the app shows only the current state of investments (no history).
+   */
+  readonly investments = toSignal(
+    this.investmentRefresh$.pipe(
+      switchMap(() => this.investmentService.getActiveInvestments().pipe(
+        catchError(err => {
+          console.error(err);
+          this.sharedMessageService.showErrorMessage(
+            new SharedMessage('global.messages.error', err?.error?.detail ?? 'global.messages.errorDetails'));
+          return of([] as Investment[]);
+        }),
+      )),
+    ),
+    { initialValue: [] as Investment[] },
+  );
+
   ngOnInit(): void {
     this.onDateChange(this.date);
     this.refreshData();
   }
 
-  /** Reloads the investment charts (to be migrated to the investment module). */
+  /** Reloads the investment charts; the grouped chart queries come with the chart builder (step 3). */
   refreshData(): void {
-    // this.loadProfitForBondsAndDepositsToChart(this.date);
-    // this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.STOCK);
-    // this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.GOLD);
-    // this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.SILVER);
-    // this.loadSummarizeSavingTypePricesToChart(SettlementSavingEnum.CRYPTO);
-    // this.loadProfitSavintgTypePrices(SettlementSavingEnum.GOLD);
-    // this.loadProfitSavintgTypePrices(SettlementSavingEnum.SILVER);
   }
 
   /** Top date changer: entries and summary cards of the month. The year chart is not affected. */
@@ -119,8 +129,6 @@ export class SettlementsComponent implements OnInit {
     this.date = date;
     this.selectedSummaryMonth$.next(DateUtil.toYearMonth(date));
     this.loadSettlements();
-    // this.loadSavingSettlements(DateUtil.getLastDayOfMonth(date));
-    // this.loadSummarizeSettlementsSaving(DateUtil.getLastDayOfMonth(date));
   }
 
   /** Date changer above the year chart: only the income/expense year chart. */
@@ -148,91 +156,19 @@ export class SettlementsComponent implements OnInit {
     });
   }
 
-  loadSavingSettlements(toDate: string): void {
-    this.settlementsSavingService.getSettlementsSavingToDate(toDate).subscribe({
-      next: (res) => {
-        this.settlementsSaving = res;
-      },
-      error: (err) => {
-        console.log(err);
-      }
-    });
-  }
-
-  loadSummarizeSettlementsSaving(toDate: string): void {
-    this.settlementsSavingService.getSummarizeSettlementsSavingToChart(toDate).subscribe({
-      next: (res) => {
-        this.settlementChartDataWrapperModel.summarizeSavingSettlements = res;
-      },
-      error: (err) => {
-        console.error(err);
-      }
-    });
-  }
-
-  loadSummarizeSavingTypePricesToChart(settlementSavingEnum: SettlementSavingEnum): void {
-    this.settlementsSavingService.getSummarizePricesToChart(settlementSavingEnum).subscribe({
-      next: (res) => {
-        switch (settlementSavingEnum) {
-          case SettlementSavingEnum.STOCK: {
-            this.settlementChartDataWrapperModel.summarizeActionsPricesChartDataset = res;
-            break;
-          }
-          case SettlementSavingEnum.GOLD: {
-            this.settlementChartDataWrapperModel.summarizeGoldPricesChartDataset = res;
-            break;
-          }
-          case SettlementSavingEnum.SILVER: {
-            this.settlementChartDataWrapperModel.summarizeSilverPricesChartDataset = res;
-            break;
-          }
-          case SettlementSavingEnum.CRYPTO: {
-            this.settlementChartDataWrapperModel.summarizeCryptoPricesChartDataset = res;
-            break;
-          }
-        }
-      },
-      error: (err) => {
-        console.log(err);
-      }
-    });
-  }
-
-  loadProfitSavintgTypePrices(settlementSavingEnum: SettlementSavingEnum): void {
-    this.settlementsSavingService.getProfitSavingTypePrices(settlementSavingEnum).subscribe({
-      next: (res) => {
-        switch (settlementSavingEnum) {
-          case SettlementSavingEnum.GOLD: {
-            this.summarizeProfitGoldPrices = res;
-            break;
-          }
-          case SettlementSavingEnum.SILVER: {
-            this.summarizeProfitSilverPrices = res;
-            break;
-          }
-        }
-      },
-      error: (err) => {
-        console.log(err);
-      }
-    });
-  }
-
-  loadProfitForBondsAndDepositsToChart(date: Date): void {
-    this.settlementsSavingService.getProfitForBondsAndDeposits(date.getFullYear()).subscribe({
-      next: (res) => {
-        this.settlementChartDataWrapperModel.profitBondsAndDepositsChartDataset = res;
-      },
-      error: (err) => {
-        console.error(err);
-      }
-    });
+  /** Fetches the investment list again and reloads the investment charts. */
+  refreshInvestments(): void {
+    this.investmentRefresh$.next();
+    this.refreshData();
   }
 
   openDialog(emitSettlementPreviewType: EmitSettlementPreviewType): void {
     switch (emitSettlementPreviewType.buttonClickType) {
       case 'refresh': {
-        this.onRefreshPriceClick([(emitSettlementPreviewType?.settlement as SettlementSaving)?._id!]);
+        const investment = emitSettlementPreviewType?.settlement as Investment | undefined;
+        if (investment) {
+          this.onRefreshPriceClick([investment.id]);
+        }
         break;
       }
       case 'unrealized-profit': {
@@ -252,7 +188,7 @@ export class SettlementsComponent implements OnInit {
           rejectIcon: "none",
           rejectButtonStyleClass: "p-button-text",
           accept: () => {
-            this.deleteSettlementSaving((emitSettlementPreviewType.settlement as SettlementSaving)._id!);
+            this.deleteInvestment((emitSettlementPreviewType.settlement as Investment).id);
           },
           key: 'mainDialog'
         });
@@ -273,7 +209,7 @@ export class SettlementsComponent implements OnInit {
   onSettlementYearChartActionButtonClicked(buttonClickType: ButtonClickType): void {
     switch (buttonClickType) {
       case 'sold-stock': {
-        this.openSoldInvestmentDialog(SettlementSavingEnum.STOCK);
+        this.openSoldInvestmentDialog(InvestmentType.STOCK);
         break;
       }
       case 'compare-years': {
@@ -283,20 +219,21 @@ export class SettlementsComponent implements OnInit {
     }
   }
 
-  private openSoldInvestmentDialog(savingType: SettlementSavingEnum): void {
-    const ref = this.dialogService.open(SoldInvestmentDialogComponent, {
+  private openSoldInvestmentDialog(type: InvestmentType): void {
+    this.dialogService.open(SoldInvestmentDialogComponent, {
       header: this.translateService.instant('global.header.soldStock'),
       data: {
-        savingType: savingType,
-        year: this.date.getFullYear()
+        type,
+        year: this.selectedYearChartYear$.value
       },
       closable: true,
-      width: '50%',
+      width: '70%',
+      breakpoints: { '960px': '95vw' },
       focusOnShow: false
     });
   }
 
-  private compareYears(savingType?: SettlementSavingEnum): void {
+  private compareYears(savingType?: InvestmentType): void {
     const ref = this.dialogService.open(CompareYearsDialogComponent, {
       header: this.translateService.instant('global.header.settlementCompareYears'),
       data: {
@@ -363,15 +300,15 @@ export class SettlementsComponent implements OnInit {
     });
   }
 
-  deleteSettlementSaving(id: string): void {
-    this.settlementsSavingService.deleteSettlementSaving(id).subscribe({
-      next: (res) => {
-        const toDate = DateUtil.getLastDayOfMonth(this.date);
-        this.loadSavingSettlements(toDate);
-        this.loadSummarizeSettlementsSaving(toDate);
+  deleteInvestment(id: string): void {
+    this.investmentService.deleteInvestment(id).subscribe({
+      next: () => {
+        this.refreshInvestments();
       },
       error: (err) => {
         console.log(err);
+        this.sharedMessageService.showErrorMessage(
+          new SharedMessage('global.messages.error', err?.error?.detail ?? 'global.messages.errorDetails'));
       }
     });
   }
@@ -383,14 +320,12 @@ export class SettlementsComponent implements OnInit {
     }
   }
 
-  onSavingDialogResponse(res: any): void {
+  onSavingDialogResponse(res?: InvestmentDialogResult): void {
     this.settlementSavingComponent().selectedSettlement = undefined;
     if (res?.save) {
-      const toDate = DateUtil.getLastDayOfMonth(this.date);
-      this.loadSavingSettlements(toDate);
-      this.refreshData();
+      this.refreshInvestments();
     }
-    if (res?.sell) {
+    if (res?.sold) {
       // a sale creates a settlement entry with its profit or loss
       this.loadSettlements();
       this.refreshSettlementSummaries();
@@ -434,12 +369,16 @@ export class SettlementsComponent implements OnInit {
   }
 
   private onRefreshPriceClick(ids: string[]): void {
-    this.settlementsSavingService.refreshPrices(ids).subscribe({
+    this.investmentService.refreshLinkPrices(ids).subscribe({
       next: (res) => {
-        this.sharedMessageService.showSuccessMessage(new SharedMessage('global.messages.success', 'settlement.messages.refreshPriceSuccess'));
-        const toDate = DateUtil.getLastDayOfMonth(this.date);
-        this.loadSavingSettlements(toDate);
-        this.refreshData();
+        if (res.failed.length > 0) {
+          this.sharedMessageService.showErrorMessage(new SharedMessage('global.messages.error', 'investment.messages.refreshPriceFailed'));
+        } else {
+          this.sharedMessageService.showSuccessMessage(new SharedMessage('global.messages.success', 'settlement.messages.refreshPriceSuccess'));
+        }
+        if (res.refreshed.length > 0) {
+          this.refreshInvestments();
+        }
       },
       error: (err) => {
         this.sharedMessageService.showErrorMessage(new SharedMessage('global.messages.error', 'global.messages.errorDetails'));
@@ -448,21 +387,14 @@ export class SettlementsComponent implements OnInit {
   }
 
   private onUnrealizedProfitClick(): void {
-    const noneSavingTypePrize = this.settlementsSaving.filter(s => s.savingType! === 'none').reduce((sum, s) => sum + s.price!, 0);
-    const unrealizedProfitData = [
-      new UnrealizedProfitDialogModel('stock', this.stockComponent().summarizePrizesLeft, this.stockComponent().summarizePrizesRight),
-      new UnrealizedProfitDialogModel('gold', this.goldComponent().summarizePrizesLeft, this.goldComponent().summarizePrizesRight),
-      new UnrealizedProfitDialogModel('silver', this.silverComponent().summarizePrizesLeft, this.silverComponent().summarizePrizesRight),
-      new UnrealizedProfitDialogModel('bonds', this.bondsAndDepositComponent().summarizePrizesLeft, this.bondsAndDepositComponent().summarizePrizesRight),
-      new UnrealizedProfitDialogModel('none', noneSavingTypePrize, noneSavingTypePrize),
-    ]
-    const ref = this.dialogService.open(UnrealizedProfitDialogComponent, {
+    this.dialogService.open(UnrealizedProfitDialogComponent, {
       header: this.translateService.instant('global.header.unrealizedProfit'),
       data: {
-        unrealizedProfitData: unrealizedProfitData
+        investments: this.investments()
       },
       closable: true,
       width: '50%',
+      breakpoints: { '960px': '95vw' },
       focusOnShow: false
     });
   }

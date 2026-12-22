@@ -1,143 +1,223 @@
-<app-form [formGroup]="formGroup!" [cancelIcon]="isSellActionChoose ? 'pi pi-arrow-left' : 'pi pi-times'"
-  (ngSubmit)="onSave()" (cancel)="onCloseDialog()">
-  @if (!isSellActionChoose) {
+@if (!sellMode) {
+<app-form [formGroup]="formGroup" [disabledButtonOption]="saving" (ngSubmit)="onSave()" (cancel)="onCloseDialog()">
   <app-form-grid form-body>
+
+    @if (investment) {
     <app-form-control [styleClass]="'col-12'">
-      <span class="p-float-label">
-        <p-floatlabel>
-          <input pInputText id="description" formControlName="description" minlength="2" maxlength="100" />
-          <label htmlFor="description">{{ 'settlement.description' | translate }}</label>
-        </p-floatlabel>
-      </span>
+      <div class="investment-valuation flex flex-wrap gap-4 p-2">
+        <div class="flex flex-column">
+          <small>{{ 'investment.currentValue' | translate }}</small>
+          <strong>{{ investment.currentValue | currency:investment.currency:'symbol-narrow':'1.2-2' }}</strong>
+        </div>
+        <div class="flex flex-column">
+          <small>{{ 'investment.profit' | translate }}</small>
+          <strong [ngClass]="investment.profit >= 0 ? 'investment-profit' : 'investment-loss'">
+            {{ investment.profit | currency:investment.currency:'symbol-narrow':'1.2-2' }}
+            ({{ investment.profitPercent | number:'1.2-2' }}%)
+          </strong>
+        </div>
+        @if (investment.lastUnitPrice !== null) {
+        <div class="flex flex-column">
+          <small>{{ 'investment.lastUnitPrice' | translate }}</small>
+          <strong>{{ investment.lastUnitPrice | currency:investment.currency:'symbol-narrow':'1.2-8' }}</strong>
+        </div>
+        }
+      </div>
     </app-form-control>
+    }
+
     <app-form-control [styleClass]="'col-12'">
       <p-floatlabel>
-        <p-select formControlName="savingType" [options]="savingTypes" optionLabel="name" optionValue="value"
-          appendTo="body" (onChange)="onSavingTypeChange($event.value)">
-        </p-select>
-        <label htmlFor="savingType">{{ 'settlement.savingType' | translate }}</label>
+        <p-select inputId="type" formControlName="type" [options]="investmentTypes" optionLabel="name"
+          optionValue="value" appendTo="body" (onChange)="onTypeChange()" />
+        <label for="type">{{ 'settlement.savingType' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
-    @if (isStockChoose) {
+
     <app-form-control [styleClass]="'col-12'">
       <p-floatlabel>
-        <p-select formControlName="stockSymbol" [options]="stockCompanies" optionLabel="name"
-          optionValue="code" appendTo="body" (onChange)="onStockSymbolChange()">
+        <input pInputText id="description" formControlName="description" maxlength="100" />
+        <label htmlFor="description">{{ 'settlement.description' | translate }}</label>
+      </p-floatlabel>
+      @if (serverError('description'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
+    </app-form-control>
+
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <input pInputText id="linkUrl" formControlName="linkUrl" maxlength="300" />
+        <label htmlFor="linkUrl">{{ 'settlement.linkUrl' | translate }}</label>
+      </p-floatlabel>
+      @if (serverError('linkUrl'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
+    </app-form-control>
+
+    @if (isMarket) {
+    <app-form-control [styleClass]="'col-12 md:col-6'">
+      <p-floatlabel>
+        <p-select inputId="priceSource" formControlName="priceSource" [options]="priceSources" optionLabel="name"
+          optionValue="value" appendTo="body" (onChange)="onPriceSourceChange()" />
+        <label for="priceSource">{{ 'investment.priceSource' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    }
+
+    @if (usesInstrument) {
+    <app-form-control [styleClass]="'col-12 md:col-6'">
+      <p-floatlabel>
+        <p-select inputId="instrumentCode" formControlName="instrumentCode" [options]="instruments"
+          optionLabel="name" optionValue="code" [filter]="true" filterBy="name,code" appendTo="body"
+          (onChange)="onInstrumentChange()">
           <ng-template #selectedItem let-selectedOption>
-            <div class="flex justify-content-start align-items-center gap-2">
+            <div class="flex align-items-center gap-2">
               <app-instrument-icon [iconUrl]="selectedOption.iconUrl" [alt]="selectedOption.name" [size]="15"></app-instrument-icon>
               <span>{{ selectedOption.name }}</span>
             </div>
           </ng-template>
-          <ng-template let-stockCompany #item>
-            <div class="flex items-center gap-3 py-1">
-              <app-instrument-icon [iconUrl]="stockCompany.iconUrl" [alt]="stockCompany.name" [size]="15"></app-instrument-icon>
-              <div class="flex flex-col">
-                <span class="font-medium">{{ stockCompany.name }}</span>
-              </div>
+          <ng-template let-instrument #item>
+            <div class="flex align-items-center gap-3 py-1">
+              <app-instrument-icon [iconUrl]="instrument.iconUrl" [alt]="instrument.name" [size]="15"></app-instrument-icon>
+              <span class="font-medium">{{ instrument.name }}</span>
+              <small>{{ instrument.code }}</small>
             </div>
           </ng-template>
         </p-select>
+        <label for="instrumentCode">{{ 'investment.instrumentCode' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+    }
 
-        <label htmlFor="stockSymbol">{{ 'settlement.stockSymbol' | translate }}</label>
-      </p-floatlabel>
-    </app-form-control>
-    }
-    @if (!isCryptoChoose) {
-    <app-form-control [styleClass]="'col-12'">
+    @if (usesLink) {
+    <app-form-control [styleClass]="'col-12 md:col-6'">
       <p-floatlabel>
-        <input pInputText id="linkUrl" formControlName="linkUrl" minlength="10" maxlength="300" />
-        <label htmlFor="linkUrl">{{ 'settlement.linkUrl' | translate }}</label>
+        <input pInputText id="priceRefreshUrl" formControlName="priceRefreshUrl" maxlength="300" />
+        <label htmlFor="priceRefreshUrl">{{ 'investment.priceRefreshUrl' | translate }}</label>
       </p-floatlabel>
+      @if (serverError('priceRefreshUrl'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
     </app-form-control>
     }
-    @if (!isCryptoChoose) {
-    <app-form-control [styleClass]="'col-12'">
+
+    <app-form-control [styleClass]="isMarket ? 'col-12 md:col-4' : 'col-8'">
       <p-floatlabel>
-        <input pInputText id="refreshPriceUrl" formControlName="refreshPriceUrl" minlength="10" maxlength="500" />
-        <label htmlFor="refreshPriceUrl">{{ 'settlement.refreshPriceUrl' | translate }}</label>
+        <p-inputNumber inputId="purchaseValue" formControlName="purchaseValue" mode="decimal"
+          [minFractionDigits]="2" [maxFractionDigits]="2" [min]="0.01" />
+        <label for="purchaseValue">{{ purchaseValueLabel | translate }}</label>
       </p-floatlabel>
+      @if (serverError('purchaseValue'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
+    </app-form-control>
+
+    @if (isMarket) {
+    <app-form-control [styleClass]="'col-12 md:col-4'">
+      <p-floatlabel>
+        <p-inputNumber inputId="averagePurchasePrice" formControlName="averagePurchasePrice" mode="decimal"
+          [minFractionDigits]="2" [maxFractionDigits]="8" [min]="0" />
+        <label for="averagePurchasePrice">{{ 'investment.averagePurchasePrice' | translate }}</label>
+      </p-floatlabel>
+      @if (serverError('averagePurchasePrice'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
     </app-form-control>
     }
+
     <app-form-control [styleClass]="'col-4'">
       <p-floatlabel>
-        <input pInputText type="number" id="price" formControlName="price" minlength="2" maxlength="100" />
-        <label htmlFor="price">{{ 'settlement.price' | translate }}</label>
+        <p-select inputId="currency" formControlName="currency" [options]="currencies" appendTo="body" />
+        <label for="currency">{{ 'settlement.currency' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
-    @if (isStockChoose || isCryptoChoose) {
-    <app-form-control [styleClass]="'col-4'">
+
+    <app-form-control [styleClass]="'col-12 md:col-6'">
       <p-floatlabel>
-        <input pInputText type="number" id="stockBuyPriceAverage" formControlName="stockBuyPriceAverage" minlength="2"
-          maxlength="100" />
-        <label htmlFor="stockBuyPriceAverage">{{ 'settlement.stockBuyPriceAverage' | translate }}</label>
+        <p-date-picker inputId="purchaseDate" formControlName="purchaseDate" dateFormat="dd.mm.yy" appendTo="body" />
+        <label for="purchaseDate">{{ 'investment.purchaseDate' | translate }}</label>
       </p-floatlabel>
+      @if (serverError('purchaseDate'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
     </app-form-control>
-    <app-form-control [styleClass]="'col-4'">
+
+    @if (isInterest) {
+    <app-form-control [styleClass]="'col-12 md:col-6'">
       <p-floatlabel>
-        <input pInputText type="number" id="currentPrice" formControlName="currentPrice" minlength="2"
-          maxlength="100" />
-        <label htmlFor="price">{{ 'settlement.currentPrice' | translate }}</label>
+        <p-date-picker inputId="maturityDate" formControlName="maturityDate" dateFormat="dd.mm.yy" appendTo="body" />
+        <label for="maturityDate">{{ 'investment.maturityDate' | translate }}</label>
+      </p-floatlabel>
+      @if (serverError('maturityDate'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
+    </app-form-control>
+
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <p-inputNumber inputId="annualRate" formControlName="annualRate" mode="decimal" suffix="%"
+          [minFractionDigits]="2" [maxFractionDigits]="4" [min]="0" [max]="100" />
+        <label for="annualRate">{{ 'investment.annualRate' | translate }}</label>
+      </p-floatlabel>
+      @if (serverError('annualRate'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
+    </app-form-control>
+
+    <app-form-control [styleClass]="'col-6'">
+      <p-floatlabel>
+        <p-select inputId="capitalization" formControlName="capitalization" [options]="capitalizations"
+          optionLabel="name" optionValue="value" appendTo="body" />
+        <label for="capitalization">{{ 'investment.capitalization' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
     }
-    <app-form-control [styleClass]="'col-6'">
-      <p-floatlabel>
-        <input pInputText type="number" id="amount" formControlName="amount" minlength="2" maxlength="100" />
-        <label htmlFor="amount">{{ 'settlement.amount' | translate }}</label>
-      </p-floatlabel>
-    </app-form-control>
-    <app-form-control [styleClass]="'col-6'">
-      <p-floatlabel>
-        <p-date-picker formControlName="date" view="month" dateFormat="mm/yy" appendTo="body" />
-        <label htmlFor="date">{{ 'settlement.date' | translate }}</label>
-      </p-floatlabel>
-    </app-form-control>
-    @if (!isCryptoChoose && !isStockChoose) {
-    <app-form-control [styleClass]="'col-6'">
-      <p-floatlabel>
-        <p-date-picker formControlName="dateTo" view="month" dateFormat="mm/yy" appendTo="body" />
-        <label htmlFor="dateTo">{{ 'settlement.toDate' | translate }}</label>
-      </p-floatlabel>
-    </app-form-control>
-    }
-    @if (!isCryptoChoose && !isStockChoose) {
-    <app-form-control [styleClass]="'col-6'">
-      <p-floatlabel>
-        <p-inputNumber mode="decimal" [minFractionDigits]="2" formControlName="percent" suffix="%"
-          [min]="0"></p-inputNumber>
-        <label htmlFor="percent">{{ 'settlement.percent' | translate }}</label>
-      </p-floatlabel>
-    </app-form-control>
-    <app-form-control [styleClass]="'col-6'">
-      <p-floatlabel>
-        <p-inputNumber formControlName="percentPeriod" [min]="0" />
-        <label htmlFor="percentPeriod">{{ 'settlement.percentPeriod' | translate }}</label>
-      </p-floatlabel>
-    </app-form-control>
-    }
-    @if (dialogType === 'edit') {
-    <app-form-control [styleClass]="'col-12 sell-button flex justify-content-end'">
-      <p-button styleClass="ui-button_size_150" [label]="'global.buttons.sell' | translate" icon="pi pi-wallet"
-        (onClick)="onSellButtonClick()"></p-button>
-    </app-form-control>
-    }
-    @if (!isCryptoChoose && dialogType === 'edit' && !!formGroup.get('refreshPriceUrl')?.getRawValue()) {
-    <app-form-control [styleClass]="'col-12 sell-button flex justify-content-end'">
-      <p-button styleClass="ui-button_size_150" [label]="'global.buttons.refreshPrice' | translate" icon="pi pi-refresh"
-        (onClick)="onRefreshPriceClick()"></p-button>
+
+    @if (canSell || canRefreshPrice) {
+    <app-form-control [styleClass]="'col-12 investment-actions flex justify-content-end gap-2'">
+      @if (canRefreshPrice) {
+      <p-button styleClass="ui-button_size_150" type="button" icon="pi pi-refresh" [disabled]="saving"
+        [label]="'global.buttons.refreshPrice' | translate" (onClick)="onRefreshPriceClick()"></p-button>
+      }
+      @if (canSell) {
+      <p-button styleClass="ui-button_size_150" type="button" icon="pi pi-wallet" [disabled]="saving"
+        [label]="'global.buttons.sell' | translate" (onClick)="onSellClick()"></p-button>
+      }
     </app-form-control>
     }
   </app-form-grid>
-  }
-  @if (isSellActionChoose) {
+</app-form>
+}
+
+@if (sellMode) {
+<app-form [formGroup]="saleForm" cancelIcon="pi pi-arrow-left" [disabledButtonOption]="saving"
+  (ngSubmit)="onSave()" (cancel)="onCloseDialog()">
   <app-form-grid form-body>
     <app-form-control [styleClass]="'col-12'">
+      <span>{{ investment?.description }}</span>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-8'">
       <p-floatlabel>
-        <p-date-picker formControlName="sellDate" view="month" dateFormat="mm/yy" appendTo="body" />
-        <label htmlFor="dateTo">{{ 'settlement.sellDate' | translate }}</label>
+        <p-inputNumber inputId="saleValue" formControlName="saleValue" mode="decimal"
+          [minFractionDigits]="2" [maxFractionDigits]="2" [min]="0" />
+        <label for="saleValue">{{ 'investment.saleValue' | translate }}</label>
       </p-floatlabel>
+      @if (serverError('saleValue'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
+    </app-form-control>
+    <app-form-control [styleClass]="'col-4 flex align-items-center'">
+      <span>{{ investment?.currency }}</span>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-12'">
+      <p-floatlabel>
+        <p-date-picker inputId="saleDate" formControlName="saleDate" dateFormat="dd.mm.yy" appendTo="body" />
+        <label for="saleDate">{{ 'settlement.sellDate' | translate }}</label>
+      </p-floatlabel>
+      @if (serverError('saleDate'); as error) {
+      <small class="p-error">{{ error }}</small>
+      }
     </app-form-control>
   </app-form-grid>
-  }
 </app-form>
+}

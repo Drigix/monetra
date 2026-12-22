@@ -27,7 +27,7 @@
     </div>
 
     <div class="col-12 lg:col-4 grid m-0">
-      <app-settlement-preview #settlementSavingComponent class="col-12" [settlements]="settlementsSaving"
+      <app-settlement-preview #settlementSavingComponent class="col-12" [settlements]="investments()"
         [priceType]="'save'" (emitButtonClick)="openDialog($event)">
       </app-settlement-preview>
 

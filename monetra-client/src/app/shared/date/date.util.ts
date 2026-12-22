@@ -39,4 +39,10 @@ export class DateUtil {
 
     return new Date(year, month - 1, 1);
   }
+
+  static fromIsoDate(isoDate: string): Date {
+    const [year, month, day] = isoDate.split('-').map(Number);
+
+    return new Date(year, month - 1, day);
+  }
 }
