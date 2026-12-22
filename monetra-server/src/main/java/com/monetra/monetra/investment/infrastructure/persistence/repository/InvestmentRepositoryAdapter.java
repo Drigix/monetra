@@ -1,11 +1,18 @@
 package com.monetra.monetra.investment.infrastructure.persistence.repository;
 
 import com.monetra.monetra.investment.application.port.out.InvestmentRepository;
+import com.monetra.monetra.investment.application.query.InterestValuationRow;
+import com.monetra.monetra.investment.application.query.MarketPositionTotals;
+import com.monetra.monetra.investment.application.query.MarketTotals;
+import com.monetra.monetra.investment.domain.model.InterestRate;
+import com.monetra.monetra.investment.domain.model.InterestValuation;
 import com.monetra.monetra.investment.domain.model.Investment;
 import com.monetra.monetra.investment.domain.model.InvestmentId;
 import com.monetra.monetra.investment.infrastructure.persistence.entity.InvestmentEntity;
 import com.monetra.monetra.investment.infrastructure.persistence.mapper.InvestmentEntityMapper;
+import com.monetra.monetra.shared.domain.model.Currency;
 import com.monetra.monetra.shared.domain.model.InstrumentCode;
+import com.monetra.monetra.shared.domain.model.Money;
 import com.monetra.monetra.shared.domain.model.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -27,19 +34,19 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class InvestmentRepositoryAdapter implements InvestmentRepository {
 
-    private final SpringDataInvestmentRepository investments;
+    private final SpringDataInvestmentRepository springDataInvestmentRepository;
     private final InvestmentEntityMapper mapper;
 
     @Override
     public Investment save(Investment investment) {
         // Update the managed entity in place, so the version used for optimistic locking is kept
-        InvestmentEntity entity = investments.findById(investment.id().value())
+        InvestmentEntity entity = springDataInvestmentRepository.findById(investment.id().value())
                 .map(existing -> {
                     mapper.copyToEntity(investment, existing);
                     return existing;
                 })
                 .orElseGet(() -> mapper.toNewEntity(investment));
-        return mapper.toDomain(investments.save(entity));
+        return mapper.toDomain(springDataInvestmentRepository.save(entity));
     }
 
     @Override
@@ -48,7 +55,7 @@ public class InvestmentRepositoryAdapter implements InvestmentRepository {
             return List.of();
         }
         // One query for all existing entities instead of one per aggregate
-        Map<UUID, InvestmentEntity> existing = investments
+        Map<UUID, InvestmentEntity> existing = springDataInvestmentRepository
                 .findAllById(toSave.stream().map(i -> i.id().value()).toList())
                 .stream()
                 .collect(Collectors.toMap(InvestmentEntity::getId, Function.identity()));
@@ -62,12 +69,12 @@ public class InvestmentRepositoryAdapter implements InvestmentRepository {
                     return entity;
                 })
                 .toList();
-        return investments.saveAll(entities).stream().map(mapper::toDomain).toList();
+        return springDataInvestmentRepository.saveAll(entities).stream().map(mapper::toDomain).toList();
     }
 
     @Override
     public Optional<Investment> findById(UserId ownerId, InvestmentId id) {
-        return investments.findByIdAndUserId(id.value(), ownerId.value()).map(mapper::toDomain);
+        return springDataInvestmentRepository.findByIdAndUserId(id.value(), ownerId.value()).map(mapper::toDomain);
     }
 
     @Override
@@ -75,7 +82,7 @@ public class InvestmentRepositoryAdapter implements InvestmentRepository {
         if (ids.isEmpty()) {
             return List.of();
         }
-        return investments.findAllByUserIdAndIdIn(ownerId.value(), ids.stream().map(InvestmentId::value).toList())
+        return springDataInvestmentRepository.findAllByUserIdAndIdIn(ownerId.value(), ids.stream().map(InvestmentId::value).toList())
                 .stream()
                 .map(mapper::toDomain)
                 .toList();
@@ -83,19 +90,51 @@ public class InvestmentRepositoryAdapter implements InvestmentRepository {
 
     @Override
     public List<Investment> findAllActiveAt(UserId ownerId, LocalDate date) {
-        return investments.findAllActiveAt(ownerId.value(), date).stream().map(mapper::toDomain).toList();
+        return springDataInvestmentRepository.findAllActiveAt(ownerId.value(), date).stream().map(mapper::toDomain).toList();
     }
 
     @Override
     public List<Investment> findAllByInstrument(UserId ownerId, InstrumentCode code) {
-        return investments.findAllByUserIdAndInstrumentCode(ownerId.value(), code.value())
+        return springDataInvestmentRepository.findAllByUserIdAndInstrumentCode(ownerId.value(), code.value())
                 .stream()
                 .map(mapper::toDomain)
                 .toList();
     }
 
     @Override
+    public List<MarketTotals> summarizeMarketAndNominalByType(UserId ownerId, Currency currency, LocalDate activeAt) {
+        return springDataInvestmentRepository.summarizeMarketAndNominalByType(ownerId.value(), currency, activeAt).stream()
+                .map(row -> new MarketTotals(row.getType(), row.getCount(), row.getPurchaseValue(), row.getCurrentValue()))
+                .toList();
+    }
+
+    @Override
+    public List<MarketPositionTotals> summarizeMarketPositions(UserId ownerId, Currency currency, LocalDate activeAt) {
+        return springDataInvestmentRepository.summarizeMarketPositions(ownerId.value(), currency, activeAt).stream()
+                .map(row -> new MarketPositionTotals(row.getType(), row.getInstrumentCode(), row.getLabel(),
+                        row.getCount(), row.getPurchaseValue(), row.getCurrentValue()))
+                .toList();
+    }
+
+    @Override
+    public List<InterestValuationRow> findInterestValuations(UserId ownerId, Currency currency, LocalDate from, LocalDate to) {
+        return springDataInvestmentRepository.findInterestValuations(ownerId.value(), currency, from, to).stream()
+                .map(InvestmentRepositoryAdapter::toInterestValuationRow)
+                .toList();
+    }
+
+    @Override
     public void delete(UserId ownerId, InvestmentId id) {
-        investments.deleteByUserIdAndId(ownerId.value(), id.value());
+        springDataInvestmentRepository.deleteByUserIdAndId(ownerId.value(), id.value());
+    }
+
+    private static InterestValuationRow toInterestValuationRow(SpringDataInvestmentRepository.InterestValuationProjection row) {
+        InterestValuation valuation = new InterestValuation(
+                Money.of(row.getPurchaseValue(), row.getCurrency()),
+                new InterestRate(row.getAnnualRate()),
+                row.getCapitalization(),
+                row.getMaturityDate());
+        return new InterestValuationRow(new InvestmentId(row.getId()), row.getType(), row.getDescription(),
+                row.getPurchaseDate(), valuation);
     }
 }
