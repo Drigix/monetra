@@ -27,7 +27,9 @@ public interface SpringDataInvestmentRepository extends JpaRepository<Investment
      */
     @Query("""
             SELECT i FROM InvestmentEntity i
-            WHERE i.userId = :userId AND (i.maturityDate IS NULL OR i.maturityDate >= :date)
+            WHERE i.userId = :userId
+              AND i.purchaseDate <= :date
+              AND (i.maturityDate IS NULL OR i.maturityDate >= :date)
             ORDER BY i.purchaseDate ASC
             """)
     List<InvestmentEntity> findAllActiveAt(@Param("userId") UUID userId, @Param("date") LocalDate date);
