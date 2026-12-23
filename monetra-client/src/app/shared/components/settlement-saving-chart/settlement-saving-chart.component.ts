@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import {TranslateService} from "@ngx-translate/core";
+import { DoughnutData } from "@shared/charts/doughnut-chart.builder";
 
 @Component({
     selector: 'app-settlement-saving-chart',
@@ -9,29 +9,10 @@ import {TranslateService} from "@ngx-translate/core";
 })
 export class SettlementSavingChartComponent implements OnInit {
 
-  private _data: any;
-
-  @Input() set data(data: any) {
-    if (data?.labels && Array.isArray(data.labels)) {
-      const translatedLabels: string[] = [];
-      data.labels.forEach((label: string) => {
-        translatedLabels.push(this.translateService.instant(label));
-      });
-      data.labels = translatedLabels;
-    }
-    this._data = data;
-  };
-
-  get data(): any {
-    return this._data;
-  }
+  /** Doughnut data with translated labels, built by InvestmentChartMapper. */
+  @Input() data: DoughnutData = { labels: [], datasets: [] };
 
   options: any;
-
-  constructor(
-    private translateService: TranslateService
-  ) {
-  }
 
   ngOnInit(): void {
       const documentStyle = getComputedStyle(document.documentElement);

@@ -1,12 +1,12 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { SummarizeSettlement } from '@entities/summarize-settlement.model';
+import { SummarizeSettlement } from '@entities/group_query/summarize-settlement.model';
 import { PriceType } from '@entities/types/price.types';
 
 @Component({
-    selector: 'app-sumarrizer-settlement',
-    templateUrl: './sumarrizer-settlement.component.html',
-    styleUrls: ['./sumarrizer-settlement.component.scss'],
-    standalone: false
+  selector: 'app-sumarrizer-settlement',
+  templateUrl: './sumarrizer-settlement.component.html',
+  styleUrls: ['./sumarrizer-settlement.component.scss'],
+  standalone: false
 })
 export class SumarrizerSettlementComponent implements OnInit {
 
@@ -25,8 +25,8 @@ export class SumarrizerSettlementComponent implements OnInit {
   }
 
   getComponentStyle(string: string, type: PriceType, value = 0): string {
-    if(type === 'save') {
-      string += value > 0 ? 'in': 'out';
+    if (type === 'save') {
+      string += value > 0 ? 'in' : 'out';
     } else {
       string += type;
     }

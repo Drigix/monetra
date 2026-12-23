@@ -1,9 +1,9 @@
 import { inject, Injectable } from "@angular/core";
-import { MonthlySettlementSummary, YearlySettlementSummary } from "@entities/settlement-summary.model";
+import { MonthlySettlementSummary, YearlySettlementSummary } from "@entities/group_query/settlement-summary.model";
 import { BarChartBuilder, BarLineData } from "../bar-chart.builder";
 import { readChartPalette } from "../chart-palette";
 import { monthLabel } from "../chart-labels";
-import { SummarizeSettlement } from "@entities/summarize-settlement.model";
+import { SummarizeSettlement } from "@entities/group_query/summarize-settlement.model";
 import { TranslateService } from "@ngx-translate/core";
 
 @Injectable({ providedIn: 'root' })

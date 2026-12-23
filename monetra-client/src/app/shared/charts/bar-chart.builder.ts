@@ -1,8 +1,10 @@
 import { ChartData, ChartDataset } from 'chart.js';
 import { SeriesStyle } from './chart-palette';
 
-export type BarLineData = ChartData<'bar' | 'line', number[], string>;
-type BarLineDataset = ChartDataset<'bar' | 'line', number[]>;
+/** Values of a series; null leaves a gap (e.g. a month before a purchase). */
+export type ChartValues = (number | null)[];
+export type BarLineData = ChartData<'bar' | 'line', ChartValues, string>;
+type BarLineDataset = ChartDataset<'bar' | 'line', ChartValues>;
 
 export class BarChartBuilder {
     private labelsValue: string[] = [];
@@ -17,7 +19,7 @@ export class BarChartBuilder {
         return this;
     }
 
-    bar(label: string, data: number[], style: SeriesStyle, options: Partial<ChartDataset<'bar', number[]>> = {}): this {
+    bar(label: string, data: ChartValues, style: SeriesStyle, options: Partial<ChartDataset<'bar', ChartValues>> = {}): this {
         this.datasets.push({
             type: 'bar', label, data: [...data],
             backgroundColor: style.color,
@@ -28,7 +30,7 @@ export class BarChartBuilder {
         return this;
     }
 
-    line(label: string, data: number[], style: SeriesStyle, options: Partial<ChartDataset<'line', number[]>> = {}): this {
+    line(label: string, data: ChartValues, style: SeriesStyle, options: Partial<ChartDataset<'line', ChartValues>> = {}): this {
         this.datasets.push({
             type: 'line', label, data: [...data],
             borderColor: style.color,

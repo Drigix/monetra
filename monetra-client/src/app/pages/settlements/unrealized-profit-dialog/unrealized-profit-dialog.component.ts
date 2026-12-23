@@ -1,10 +1,14 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { DynamicDialogConfig } from 'primeng/dynamicdialog';
-import { Investment } from '@entities/investment.model';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UnrealizedProfitItem, UnrealizedProfitTotal } from '@entities/unrealized-profit-dialog.model';
+import { SharedMessage } from '@entities/shared-message.model';
+import { InvestmentSummaryService } from '@services/investment-summary.service';
+import { SharedMessageService } from '@services/shared-message.service';
+import { InvestmentChartMapper } from '@shared/charts/mapper/investment-chart.mapper';
 import { InvestmentSummaryUtil } from '@shared/utils/investment-summary.util';
 import { investmentTypeLabelKey } from 'src/app/models/constans/investment-type.const';
 
+/** Purchase value, current value and profit of the active investments per type (server: /investment-summary/by-type). */
 @Component({
   selector: 'unrealized-profit-dialog',
   templateUrl: 'unrealized-profit-dialog.component.html',
@@ -17,11 +21,21 @@ export class UnrealizedProfitDialogComponent implements OnInit {
   items: UnrealizedProfitItem[] = [];
   totals: UnrealizedProfitTotal[] = [];
 
-  private readonly config = inject(DynamicDialogConfig);
+  private readonly summaryService = inject(InvestmentSummaryService);
+  private readonly chartMapper = inject(InvestmentChartMapper);
+  private readonly sharedMessageService = inject(SharedMessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
-    const investments: Investment[] = this.config.data?.investments ?? [];
-    this.items = InvestmentSummaryUtil.sumByType(investments);
-    this.totals = InvestmentSummaryUtil.sumByCurrency(this.items);
+    this.summaryService.getByType()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: types => {
+          this.items = this.chartMapper.toUnrealizedProfit(types);
+          this.totals = InvestmentSummaryUtil.sumByCurrency(this.items);
+        },
+        error: err => this.sharedMessageService.showErrorMessage(
+          new SharedMessage('global.messages.error', err?.error?.detail ?? 'global.messages.errorDetails')),
+      });
   }
 }

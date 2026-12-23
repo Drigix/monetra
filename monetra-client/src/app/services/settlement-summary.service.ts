@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { SERVER_URL } from "@config/url.const";
 import { Currency } from "@entities/enums/currency.enum";
-import { MonthlySettlementSummary, YearlySettlementSummary } from "@entities/settlement-summary.model";
+import { MonthlySettlementSummary, YearlySettlementSummary } from "@entities/group_query/settlement-summary.model";
 import { Observable } from "rxjs";
 
 @Injectable({ providedIn: 'root' })
