@@ -5,7 +5,6 @@ import {
   OnInit, Output,
   SimpleChanges
 } from '@angular/core';
-import { VerticalBarModel } from '@entities/vertical-bar.model';
 import { TranslateService } from "@ngx-translate/core";
 import { ButtonClickType } from '@entities/types/button-click.types';
 import { BarLineData } from '@shared/charts/bar-chart.builder';
@@ -18,7 +17,7 @@ import { BarLineData } from '@shared/charts/bar-chart.builder';
 })
 export class SettlementYearChartComponent implements OnInit, OnChanges {
 
-  @Input() set data(data: VerticalBarModel | BarLineData) {
+  @Input() set data(data: BarLineData) {
     if (data?.datasets && Array.isArray(data.datasets)) {
       data.datasets.forEach((dataset: any) => {
         dataset.label = this.translateService.instant(dataset.label);
@@ -42,7 +41,7 @@ export class SettlementYearChartComponent implements OnInit, OnChanges {
   summarizePrizesLeft: number = 0;
   summarizePrizesRight: number = 0;
 
-  private _data: VerticalBarModel | BarLineData = {}
+  private _data: BarLineData = { labels: [], datasets: [] };
 
   constructor(
     private translateService: TranslateService

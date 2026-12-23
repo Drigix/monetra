@@ -1,4 +1,4 @@
-import { Currency } from "./enums/currency.enum";
+import { Currency } from "../enums/currency.enum";
 
 // entities/settlement-summary.model.ts
 export interface MonthlySettlementSummary {

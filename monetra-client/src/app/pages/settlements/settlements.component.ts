@@ -6,7 +6,6 @@ import { DateUtil } from '@shared/date/date.util';
 import { DialogService } from 'primeng/dynamicdialog';
 import { SettlementDialogComponent } from './settlement-dialog/settlement-dialog.component';
 import { SettlementsService } from '@services/settlement.service';
-import { SummarizeSettlement } from '@entities/summarize-settlement.model';
 import { ConfirmationService, ConfirmEventType } from 'primeng/api';
 import { SettlementSavingDialogComponent } from './settlement-saving-dialog/settlement-saving-dialog.component';
 import { InvestmentService } from '@services/investment.service';
@@ -25,14 +24,16 @@ import { SharedMessage } from "@entities/shared-message.model";
 import {
   UnrealizedProfitDialogComponent
 } from "@pages/settlements/unrealized-profit-dialog/unrealized-profit-dialog.component";
-import { SettlementChartDataWrapperModel } from '@entities/settlement-chart-data-wrapper.model';
 import { CompareYearsDialogComponent } from './compare-years-dialog/compare-years-dialog.component';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, Observable, of, shareReplay, switchMap } from 'rxjs';
 import { SettlementType } from '@entities/enums/settlement-type.enum';
 import { UpdateScope } from '@entities/enums/update-scope.enum';
 import { SettlementSummaryService } from '@services/settlement-summary.service';
 import { SettlementChartMapper } from '@shared/charts/mapper/settlement-chart.mapper';
-import { MonthlySettlementSummary } from '@entities/settlement-summary.model';
+import { MonthlySettlementSummary } from '@entities/group_query/settlement-summary.model';
+import { InvestmentSummaryService } from '@services/investment-summary.service';
+import { InvestmentChartMapper } from '@shared/charts/mapper/investment-chart.mapper';
+import { InterestInvestmentMonthly, InvestmentTypeSummary, MarketPositionSummary } from '@entities/group_query/investment-summary.model';
 
 @Component({
   selector: 'app-settlements',
@@ -47,9 +48,6 @@ export class SettlementsComponent implements OnInit {
   settlements: Settlement[] = [];
   settlementsIn: Settlement[] = [];
   settlementsOut: Settlement[] = [];
-  summarizeProfitGoldPrices: SummarizeSettlement[] = [];
-  summarizeProfitSilverPrices: SummarizeSettlement[] = [];
-  settlementChartDataWrapperModel: SettlementChartDataWrapperModel = new SettlementChartDataWrapperModel();
   /** Month chosen in the top date changer. */
   date = new Date();
 
@@ -61,6 +59,10 @@ export class SettlementsComponent implements OnInit {
   private readonly sharedMessageService = inject(SharedMessageService);
   private readonly settlementSummaryService = inject(SettlementSummaryService);
   private readonly chartMapper = inject(SettlementChartMapper);
+  private readonly investmentSummaryService = inject(InvestmentSummaryService);
+  private readonly investmentChartMapper = inject(InvestmentChartMapper);
+
+  readonly InvestmentType = InvestmentType;
 
   // ----- Income / expense summaries ---------------------------------------------------------
 
@@ -115,13 +117,47 @@ export class SettlementsComponent implements OnInit {
     { initialValue: [] as Investment[] },
   );
 
+  /** Purchase and current value per type of the investments active today (shared by the charts below). */
+  private readonly investmentTypes$ = this.investmentRefresh$.pipe(
+    switchMap(() => this.investmentSummaryService.getByType().pipe(
+      catchError(err => this.onInvestmentSummaryError<InvestmentTypeSummary>(err)))),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
+  /** Market positions active today, one request for the stock, crypto, gold and silver panels. */
+  private readonly marketPositions$ = this.investmentRefresh$.pipe(
+    switchMap(() => this.investmentSummaryService.getMarketPositions().pipe(
+      catchError(err => this.onInvestmentSummaryError<MarketPositionSummary>(err)))),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
+  /** Doughnut with the current value of the portfolio per type. */
+  readonly portfolioDoughnut$ = this.investmentTypes$.pipe(
+    map(types => this.investmentChartMapper.toPortfolioDoughnut(types)),
+  );
+
+  readonly stockChart$ = this.positionsChart$(InvestmentType.STOCK);
+  readonly cryptoChart$ = this.positionsChart$(InvestmentType.CRYPTO);
+  readonly goldChart$ = this.positionsChart$(InvestmentType.GOLD);
+  readonly silverChart$ = this.positionsChart$(InvestmentType.SILVER);
+  readonly goldCards$ = this.marketPositions$.pipe(
+    map(positions => this.investmentChartMapper.toProfitCards(positions, InvestmentType.GOLD)));
+  readonly silverCards$ = this.marketPositions$.pipe(
+    map(positions => this.investmentChartMapper.toProfitCards(positions, InvestmentType.SILVER)));
+
+  /** Bonds and deposits of the chart year, one line per investment. */
+  readonly interestChart$ = combineLatest([
+    this.selectedYearChartYear$.pipe(distinctUntilChanged()),
+    this.investmentRefresh$,
+  ]).pipe(
+    switchMap(([year]) => this.investmentSummaryService.getInterestMonthly(year).pipe(
+      catchError(err => this.onInvestmentSummaryError<InterestInvestmentMonthly>(err)),
+      map(items => this.investmentChartMapper.toInterestLines(items, year)),
+    )),
+  );
+
   ngOnInit(): void {
     this.onDateChange(this.date);
-    this.refreshData();
-  }
-
-  /** Reloads the investment charts; the grouped chart queries come with the chart builder (step 3). */
-  refreshData(): void {
   }
 
   /** Top date changer: entries and summary cards of the month. The year chart is not affected. */
@@ -156,10 +192,20 @@ export class SettlementsComponent implements OnInit {
     });
   }
 
-  /** Fetches the investment list again and reloads the investment charts. */
+  /** Fetches the investment list and the investment charts again. */
   refreshInvestments(): void {
     this.investmentRefresh$.next();
-    this.refreshData();
+  }
+
+  private positionsChart$(type: InvestmentType) {
+    return this.marketPositions$.pipe(map(positions => this.investmentChartMapper.toMarketPositionsBar(positions, type)));
+  }
+
+  private onInvestmentSummaryError<T>(err: any): Observable<T[]> {
+    console.error(err);
+    this.sharedMessageService.showErrorMessage(
+      new SharedMessage('global.messages.error', err?.error?.detail ?? 'global.messages.errorDetails'));
+    return of([]);
   }
 
   openDialog(emitSettlementPreviewType: EmitSettlementPreviewType): void {
@@ -389,9 +435,6 @@ export class SettlementsComponent implements OnInit {
   private onUnrealizedProfitClick(): void {
     this.dialogService.open(UnrealizedProfitDialogComponent, {
       header: this.translateService.instant('global.header.unrealizedProfit'),
-      data: {
-        investments: this.investments()
-      },
       closable: true,
       width: '50%',
       breakpoints: { '960px': '95vw' },

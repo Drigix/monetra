@@ -31,7 +31,7 @@
         [priceType]="'save'" (emitButtonClick)="openDialog($event)">
       </app-settlement-preview>
 
-      <app-settlement-saving-chart class="col-12" [data]="settlementChartDataWrapperModel.summarizeSavingSettlements">
+      <app-settlement-saving-chart class="col-12" [data]="(portfolioDoughnut$ | async)!">
       </app-settlement-saving-chart>
     </div>
   </div>
@@ -51,37 +51,39 @@
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.stock' | translate">
         <app-settlement-year-chart #stockComponent class="block w-full" [investment]="true"
-          [showSoldInvestmentButton]="true" [data]="settlementChartDataWrapperModel.summarizeActionsPricesChartDataset!"
+          [showSoldInvestmentButton]="true" [data]="(stockChart$ | async)!"
           (emitSoldInvestment)="onSettlementYearChartActionButtonClicked($event)">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.crypto' | translate">
         <app-settlement-year-chart #cryptoComponent class="block w-full" [investment]="true"
-          [data]="settlementChartDataWrapperModel.summarizeCryptoPricesChartDataset!">
+          [data]="(cryptoChart$ | async)!">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.gold' | translate">
         <app-sumarrizer-settlement class="block w-full"
-          [values]="summarizeProfitGoldPrices"></app-sumarrizer-settlement>
+          [values]="(goldCards$ | async) ?? []"></app-sumarrizer-settlement>
         <app-settlement-year-chart #goldComponent class="block w-full" [investment]="true"
-          [data]="settlementChartDataWrapperModel.summarizeGoldPricesChartDataset!">
+          [data]="(goldChart$ | async)!">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.silver' | translate">
         <app-sumarrizer-settlement class="block w-full"
-          [values]="summarizeProfitSilverPrices"></app-sumarrizer-settlement>
+          [values]="(silverCards$ | async) ?? []"></app-sumarrizer-settlement>
         <app-settlement-year-chart #silverComponent class="block w-full" [investment]="true"
-          [data]="settlementChartDataWrapperModel.summarizeSilverPricesChartDataset!">
+          [data]="(silverChart$ | async)!">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.chartHeaders.bondsAndDeposits' | translate">
-        <app-profit-line-chart #bondsAndDepositComponent class="block w-full"
-          [data]="settlementChartDataWrapperModel.profitBondsAndDepositsChartDataset!">
-        </app-profit-line-chart>
+        @if (interestChart$ | async; as interest) {
+          <app-profit-line-chart #bondsAndDepositComponent class="block w-full" [data]="interest.chart"
+            [purchaseTotal]="interest.purchaseTotal" [currentTotal]="interest.currentTotal">
+          </app-profit-line-chart>
+        }
       </p-panel>
     </div>
   </div>

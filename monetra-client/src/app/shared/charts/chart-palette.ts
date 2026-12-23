@@ -1,3 +1,5 @@
+import { InvestmentType } from "@entities/enums/investment-type.enum";
+
 export interface SeriesStyle {
     color: string;
     borderColor?: string;
@@ -20,4 +22,21 @@ export function readChartPalette(): ChartPalette {
         balance: { color: v('--uwb-info') },
         saving: { color: v('--uwb-price-save-color') },
     };
+}
+
+/** Fallback colors of investment types, used when the theme does not define --uwb-investment-<type>. */
+const INVESTMENT_TYPE_COLORS: Record<InvestmentType, string> = {
+    [InvestmentType.STOCK]: '#3b82f6',
+    [InvestmentType.CRYPTO]: '#a855f7',
+    [InvestmentType.GOLD]: '#eab308',
+    [InvestmentType.SILVER]: '#94a3b8',
+    [InvestmentType.BONDS]: '#22c55e',
+    [InvestmentType.DEPOSIT]: '#14b8a6',
+    [InvestmentType.NONE]: '#64748b',
+};
+
+/** Color of an investment type, the same on every chart. */
+export function investmentTypeColor(type: InvestmentType): string {
+    const css = getComputedStyle(document.documentElement);
+    return css.getPropertyValue(`--uwb-investment-${type.toLowerCase()}`).trim() || INVESTMENT_TYPE_COLORS[type];
 }

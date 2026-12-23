@@ -5,22 +5,6 @@ import { UnrealizedProfitItem, UnrealizedProfitTotal } from '@entities/unrealize
 /** Sums of the active investment list, computed in the client. */
 export class InvestmentSummaryUtil {
 
-  /** Purchase and current value per investment type and currency. */
-  static sumByType(investments: Investment[]): UnrealizedProfitItem[] {
-    const items: UnrealizedProfitItem[] = [];
-    for (const investment of investments) {
-      let item = items.find(i => i.type === investment.type && i.currency === investment.currency);
-      if (!item) {
-        item = { type: investment.type, currency: investment.currency, purchaseValue: 0, currentValue: 0, profit: 0, profitPercent: 0 };
-        items.push(item);
-      }
-      item.purchaseValue += investment.purchaseValue;
-      item.currentValue += investment.currentValue;
-    }
-    items.forEach(item => InvestmentSummaryUtil.calculateProfit(item));
-    return items;
-  }
-
   /** Purchase and current value of all types per currency. */
   static sumByCurrency(items: UnrealizedProfitItem[]): UnrealizedProfitTotal[] {
     const totals: UnrealizedProfitTotal[] = [];
