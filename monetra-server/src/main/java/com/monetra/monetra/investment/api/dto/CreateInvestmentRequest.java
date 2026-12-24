@@ -31,6 +31,7 @@ public record CreateInvestmentRequest(
         Currency currency,
         @NotNull @Positive @Digits(integer = 17, fraction = 2) BigDecimal purchaseValue,
         @Positive @Digits(integer = 17, fraction = 8) BigDecimal averagePurchasePrice,
+        Currency priceCurrency,
         PriceSourceKind priceSource,
         @Size(max = InstrumentCode.MAX_LENGTH) String instrumentCode,
         @Size(max = PriceRefreshUrl.MAX_LENGTH) String priceRefreshUrl,

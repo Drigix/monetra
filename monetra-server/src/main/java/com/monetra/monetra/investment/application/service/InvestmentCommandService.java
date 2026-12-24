@@ -26,6 +26,7 @@ import com.monetra.monetra.investment.domain.model.LinkPriceSource;
 import com.monetra.monetra.investment.domain.model.MarketValuation;
 import com.monetra.monetra.investment.domain.model.PriceQuote;
 import com.monetra.monetra.investment.domain.model.UnitPrice;
+import com.monetra.monetra.shared.domain.model.Currency;
 import com.monetra.monetra.shared.domain.exception.DomainException;
 import com.monetra.monetra.shared.domain.model.InstrumentCode;
 import com.monetra.monetra.shared.domain.model.UserId;
@@ -113,7 +114,8 @@ public class InvestmentCommandService implements OpenInvestmentUseCase,
     public InvestmentView setManualPrice(SetManualPriceCommand command) {
         Investment investment = load(command.ownerId(), command.investmentId());
         Instant now = clock.instant();
-        investment.setManualPrice(new PriceQuote(command.unitPrice(), now), now);
+        Currency currency = command.currency() != null ? command.currency() : investment.priceCurrency();
+        investment.setManualPrice(new PriceQuote(UnitPrice.of(command.unitPrice(), currency), now), now);
         return view(investmentRepository.save(investment));
     }
 
@@ -156,15 +158,16 @@ public class InvestmentCommandService implements OpenInvestmentUseCase,
     }
 
     /**
-     * Prices are not converted: an investment in another currency than the instrument keeps its price.
+     * Prices are not converted: an investment whose price currency differs from the instrument currency
+     * keeps its price. The investment currency does not matter (a USD stock can be bought for PLN).
      * Skipping it (instead of failing) keeps the listener from being retried forever.
      */
     private static boolean isInPriceCurrency(Investment investment, PriceQuote quote) {
-        if (investment.currency() == quote.currency()) {
+        if (investment.priceCurrency() == quote.currency()) {
             return true;
         }
-        log.warn("Skipped price {} of instrument for investment {} in {}", quote.unitPrice(), investment.id(),
-                investment.currency());
+        log.warn("Skipped price {} of instrument for investment {} with prices in {}", quote.unitPrice(),
+                investment.id(), investment.priceCurrency());
         return false;
     }
 
@@ -179,7 +182,7 @@ public class InvestmentCommandService implements OpenInvestmentUseCase,
     private Optional<PriceQuote> fetchQuote(LinkPriceSource source, Investment investment, Instant now) {
         Optional<BigDecimal> price = linkPriceFetcher.fetchUnitPrice(source.url());
         try {
-            return price.map(value -> new PriceQuote(UnitPrice.of(value, investment.currency()), now));
+            return price.map(value -> new PriceQuote(UnitPrice.of(value, investment.priceCurrency()), now));
         } catch (DomainException ex) {
             // e.g. the link returned zero or a negative number
             return Optional.empty();

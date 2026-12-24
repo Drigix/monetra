@@ -83,6 +83,7 @@ public class InvestmentEntityMapper {
 
     private static void copyMarket(MarketValuation market, InvestmentEntity entity) {
         entity.setAveragePurchasePrice(market.averagePurchasePrice().amount());
+        entity.setPriceCurrency(market.priceCurrency());
         entity.setPriceSource(market.priceSource().kind());
         switch (market.priceSource()) {
             case InstrumentPriceSource source -> entity.setInstrumentCode(source.code().value());
@@ -99,6 +100,7 @@ public class InvestmentEntityMapper {
 
     private static void clearValuation(InvestmentEntity entity) {
         entity.setAveragePurchasePrice(null);
+        entity.setPriceCurrency(null);
         entity.setPriceSource(null);
         entity.setInstrumentCode(null);
         entity.setPriceRefreshUrl(null);
@@ -115,11 +117,12 @@ public class InvestmentEntityMapper {
         return switch (entity.getType().valuationKind()) {
             case MARKET -> new MarketValuation(
                     purchaseValue,
-                    UnitPrice.of(entity.getAveragePurchasePrice(), currency),
+                    UnitPrice.of(entity.getAveragePurchasePrice(), entity.getPriceCurrency()),
                     toPriceSource(entity),
                     entity.getLastUnitPrice() == null
                             ? null
-                            : new PriceQuote(UnitPrice.of(entity.getLastUnitPrice(), currency), entity.getLastQuotedAt()));
+                            : new PriceQuote(UnitPrice.of(entity.getLastUnitPrice(), entity.getPriceCurrency()),
+                            entity.getLastQuotedAt()));
             case INTEREST -> new InterestValuation(
                     purchaseValue,
                     new InterestRate(entity.getAnnualRate()),

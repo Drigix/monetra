@@ -19,8 +19,14 @@ public interface ValuationFields {
     /** Purchase value (market), principal (bonds, deposits) or cash amount (no investment). */
     BigDecimal purchaseValue();
 
-    /** Market only. */
+    /** Market only, in {@link #priceCurrency()}. */
     BigDecimal averagePurchasePrice();
+
+    /**
+     * Market only, optional: the currency the asset is quoted in (e.g. USD for a US stock bought for PLN).
+     * The investment currency when not given. Cannot be changed later.
+     */
+    Currency priceCurrency();
 
     /** Market only. */
     PriceSourceKind priceSource();

@@ -70,6 +70,11 @@ public class InvestmentEntity {
     @Column(name = "average_purchase_price", precision = 25, scale = 8)
     private BigDecimal averagePurchasePrice;
 
+    /** Currency of the average purchase price and of the last unit price; may differ from {@link #currency}. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "price_currency", length = 3)
+    private Currency priceCurrency;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "price_source", length = 10)
     private PriceSourceKind priceSource;

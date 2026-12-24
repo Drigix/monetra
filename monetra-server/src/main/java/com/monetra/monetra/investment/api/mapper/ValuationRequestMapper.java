@@ -36,7 +36,8 @@ public final class ValuationRequestMapper {
         return switch (kind) {
             case MARKET -> MarketValuation.of(
                     purchaseValue,
-                    UnitPrice.of(require(fields.averagePurchasePrice(), "averagePurchasePrice"), currency),
+                    UnitPrice.of(require(fields.averagePurchasePrice(), "averagePurchasePrice"),
+                            fields.priceCurrency() != null ? fields.priceCurrency() : currency),
                     toPriceSource(fields));
             case INTEREST -> new InterestValuation(
                     purchaseValue,

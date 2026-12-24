@@ -1,0 +1,32 @@
+databaseChangeLog:
+  # Price currency of market investments: a US stock (prices in USD) can be bought for PLN.
+  # Existing rows had their prices in the investment currency.
+  - changeSet:
+      id: 2026-12-23-01-investment-price-currency
+      author: Drigix
+      changes:
+        - addColumn:
+            tableName: investment
+            columns:
+              - column: {name: price_currency, type: varchar(3)}
+        - sql:
+            sql: >
+              UPDATE investment SET price_currency = currency WHERE average_purchase_price IS NOT NULL;
+              ALTER TABLE investment
+                ADD CONSTRAINT ck_investment_price_currency CHECK (price_currency IN ('PLN', 'USD', 'EUR')),
+                ADD CONSTRAINT ck_investment_price_currency_market CHECK ((average_purchase_price IS NULL) = (price_currency IS NULL));
+  - changeSet:
+      id: 2026-12-23-02-investment-price-currency-from-instrument
+      author: Drigix
+      changes:
+        - sql:
+            sql: >
+              UPDATE investment i
+              SET price_currency = ins.currency,
+                  last_unit_price = ins.price,
+                  last_quoted_at = ins.quoted_at
+              FROM instrument ins
+              WHERE ins.user_data_id = i.user_data_id
+                AND ins.code = i.instrument_code
+                AND i.price_source = 'INSTRUMENT'
+                AND i.price_currency <> ins.currency;

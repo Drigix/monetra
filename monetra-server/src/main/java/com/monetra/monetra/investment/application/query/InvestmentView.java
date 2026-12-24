@@ -24,7 +24,8 @@ import java.util.UUID;
  * Read model of one investment with its value on {@code valuedAt}, returned by the use cases.
  * Fields of other valuation kinds are {@code null}.
  *
- * @param averagePurchasePrice market only
+ * @param averagePurchasePrice market only, in the price currency
+ * @param priceCurrency        market only: currency the asset is quoted in
  * @param priceSource          market only
  * @param instrumentCode       market with an instrument only
  * @param priceRefreshUrl      market with a price link only
@@ -48,6 +49,7 @@ public record InvestmentView(UUID id,
                              BigDecimal profitPercent,
                              boolean sellable,
                              BigDecimal averagePurchasePrice,
+                             Currency priceCurrency,
                              PriceSourceKind priceSource,
                              String instrumentCode,
                              String priceRefreshUrl,
@@ -65,6 +67,7 @@ public record InvestmentView(UUID id,
         switch (investment.valuation()) {
             case MarketValuation market -> {
                 b.averagePurchasePrice = market.averagePurchasePrice().amount();
+                b.priceCurrency = market.priceCurrency();
                 b.priceSource = market.priceSource().kind();
                 switch (market.priceSource()) {
                     case InstrumentPriceSource source -> b.instrumentCode = source.code().value();
@@ -102,6 +105,7 @@ public record InvestmentView(UUID id,
                 value.profitPercent(),
                 investment.isSellable(),
                 b.averagePurchasePrice,
+                b.priceCurrency,
                 b.priceSource,
                 b.instrumentCode,
                 b.priceRefreshUrl,
@@ -116,6 +120,7 @@ public record InvestmentView(UUID id,
 
     private static final class Builder {
         private BigDecimal averagePurchasePrice;
+        private Currency priceCurrency;
         private PriceSourceKind priceSource;
         private String instrumentCode;
         private String priceRefreshUrl;

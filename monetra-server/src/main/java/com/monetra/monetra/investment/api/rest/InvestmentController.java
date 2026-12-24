@@ -23,7 +23,6 @@ import com.monetra.monetra.investment.application.port.in.SetManualPriceCommand;
 import com.monetra.monetra.investment.application.port.in.SetManualPriceUseCase;
 import com.monetra.monetra.investment.domain.model.InvestmentDescription;
 import com.monetra.monetra.investment.domain.model.InvestmentId;
-import com.monetra.monetra.investment.domain.model.UnitPrice;
 import com.monetra.monetra.investment.domain.model.ValuationKind;
 import com.monetra.monetra.shared.api.CurrentUserId;
 import com.monetra.monetra.shared.domain.model.ExternalLink;
@@ -150,7 +149,8 @@ public class InvestmentController {
         SetManualPriceCommand command = new SetManualPriceCommand(
                 userId,
                 InvestmentId.of(id),
-                UnitPrice.of(request.unitPrice(), currency(request.currency())));
+                request.unitPrice(),
+                request.currency());
         return mapper.toResponse(setManualPriceUseCase.setManualPrice(command));
     }
 
