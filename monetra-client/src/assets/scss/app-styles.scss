@@ -11,7 +11,7 @@
 // Główny kolor interakcji aplikacji.
 // Chłodniejszy i bardziej "enterprise" niż dotychczasowy teal.
 
-$blue-50:  #eff6ff;
+$blue-50: #eff6ff;
 $blue-100: #dbeafe;
 $blue-200: #bfdbfe;
 $blue-300: #93c5fd;
@@ -25,7 +25,7 @@ $blue-900: #1e3a8a;
 // ---------- Cyan / Teal ----------
 // Kolor akcentowy – używany oszczędniej niż primary.
 
-$cyan-50:  #ecfeff;
+$cyan-50: #ecfeff;
 $cyan-100: #cffafe;
 $cyan-200: #a5f3fc;
 $cyan-300: #67e8f9;
@@ -39,7 +39,7 @@ $cyan-900: #164e63;
 // ---------- Navy ----------
 // Fundament systemu tekstów i ciemnych powierzchni.
 
-$navy-50:  #f8fafc;
+$navy-50: #f8fafc;
 $navy-100: #f1f5f9;
 $navy-200: #e2e8f0;
 $navy-300: #cbd5e1;
@@ -53,26 +53,26 @@ $navy-950: #020617;
 
 // ---------- Semantic ----------
 
-$success-50:  #f0fdf4;
+$success-50: #f0fdf4;
 $success-100: #dcfce7;
 $success-500: #22c55e;
 $success-600: #16a34a;
 $success-700: #15803d;
 $success-800: #166534;
 
-$danger-50:  #fef2f2;
+$danger-50: #fef2f2;
 $danger-100: #fee2e2;
 $danger-500: #ef4444;
 $danger-600: #dc2626;
 $danger-700: #b91c1c;
 
-$warning-50:  #fffbeb;
+$warning-50: #fffbeb;
 $warning-100: #fef3c7;
 $warning-500: #f59e0b;
 $warning-600: #d97706;
 $warning-700: #b45309;
 
-$info-50:  #f0f9ff;
+$info-50: #f0f9ff;
 $info-100: #e0f2fe;
 $info-500: #0ea5e9;
 $info-600: #0284c7;
@@ -97,11 +97,11 @@ $color-surface: var(--p-surface-900);
 $color-surface-subtle: #f1f5f9;
 $color-surface-muted: #e2e8f0;
 
-$color-text: $navy-800;
+$color-text: #ffffff;
 $color-text-strong: $navy-200;
 $color-text-muted: $navy-500;
 $color-text-subtle: $navy-400;
-$color-text-inverse: #ffffff;
+$color-text-inverse: $navy-800;
 
 $color-border: $navy-200;
 $color-border-strong: $navy-300;
@@ -124,7 +124,7 @@ $color-focus: $blue-600;
 
 // ---------- Legacy teal ----------
 
-$teal-50:  $cyan-50;
+$teal-50: $cyan-50;
 $teal-100: $cyan-100;
 $teal-200: $cyan-200;
 $teal-300: $cyan-300;
@@ -177,7 +177,8 @@ $uwb-internal-tab-font-color: $navy-700;
 $uwb-internal-tab-header-background: $navy-100;
 
 $uwb-front-tab-background: #ffffff;
-$uwb-front-tab-text-color: $blue-800;
+$uwb-front-tab-text-color: #ffffff;
+
 
 
 // ------------------------------------------------------------
@@ -256,8 +257,7 @@ $space-12: 96px;
 // 9. TYPOGRAPHY
 // ------------------------------------------------------------
 
-$font-family:
-  'Inter',
+$font-family: 'Inter',
   ui-sans-serif,
   system-ui,
   -apple-system,
@@ -322,16 +322,13 @@ $radius-pill: 999px;
 $shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
 $shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
 
-$shadow-md:
-  0 4px 6px -1px rgba(15, 23, 42, 0.06),
+$shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.06),
   0 2px 4px -2px rgba(15, 23, 42, 0.06);
 
-$shadow-lg:
-  0 10px 15px -3px rgba(15, 23, 42, 0.08),
+$shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08),
   0 4px 6px -4px rgba(15, 23, 42, 0.06);
 
-$shadow-xl:
-  0 20px 25px -5px rgba(15, 23, 42, 0.08),
+$shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.08),
   0 8px 10px -6px rgba(15, 23, 42, 0.05);
 
 
@@ -343,13 +340,11 @@ $transition-fast: 120ms ease;
 $transition: 160ms ease;
 $transition-slow: 220ms ease;
 
-$transition-colors:
-  color $transition,
+$transition-colors: color $transition,
   background-color $transition,
   border-color $transition;
 
-$transition-interactive:
-  color $transition,
+$transition-interactive: color $transition,
   background-color $transition,
   border-color $transition,
   box-shadow $transition,
@@ -360,8 +355,7 @@ $transition-interactive:
 // 14. FOCUS
 // ------------------------------------------------------------
 
-$focus-ring:
-  0 0 0 3px rgba(37, 99, 235, 0.22),
+$focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.22),
   0 0 0 1px $blue-600;
 
 
@@ -472,44 +466,31 @@ $focus-ring:
   --uwb-font-size-larger: #{$font-size-lg};
   --uwb-font-size-table: #{$font-size-xs};
 
-  --uwb-table-header-background-color:
-    #{$uwb-table-header-background-color};
+  --uwb-table-header-background-color: #{$uwb-table-header-background-color};
 
-  --uwb-table-header-color:
-    #{$uwb-table-header-color};
+  --uwb-table-header-color: #{$uwb-table-header-color};
 
-  --uwb-button-hover-background-color:
-    #{$uwb-button-hover-background-color};
+  --uwb-button-hover-background-color: #{$uwb-button-hover-background-color};
 
-  --uwb-button-hover-text-color:
-    #{$uwb-button-hover-text-color};
+  --uwb-button-hover-text-color: #{$uwb-button-hover-text-color};
 
-  --uwb-selected-row-light-text:
-    #{$uwb-selected-row-light-text};
+  --uwb-selected-row-light-text: #{$uwb-selected-row-light-text};
 
-  --uwb-selected-row-light-bg:
-    #{$uwb-selected-row-light-bg};
+  --uwb-selected-row-light-bg: #{$uwb-selected-row-light-bg};
 
-  --uwb-table-row-even-highlight-background:
-    #{$uwb-table-row-even-highlight-background};
+  --uwb-table-row-even-highlight-background: #{$uwb-table-row-even-highlight-background};
 
-  --uwb-table-row-even-highlight-text:
-    #{$uwb-table-row-even-highlight-text};
+  --uwb-table-row-even-highlight-text: #{$uwb-table-row-even-highlight-text};
 
-  --uwb-table-row-even-selected-background:
-    #{$uwb-table-row-even-selected-background};
+  --uwb-table-row-even-selected-background: #{$uwb-table-row-even-selected-background};
 
-  --uwb-checkbox-marked:
-    #{$uwb-checkbox-marked};
+  --uwb-checkbox-marked: #{$uwb-checkbox-marked};
 
-  --uwb-menu-scrollbar-track:
-    #{$uwb-menu-scrollbar-track};
+  --uwb-menu-scrollbar-track: #{$uwb-menu-scrollbar-track};
 
-  --uwb-menu-scrollbar-thumb:
-    #{$uwb-menu-scrollbar-thumb};
+  --uwb-menu-scrollbar-thumb: #{$uwb-menu-scrollbar-thumb};
 
-  --uwb-menu-scrollbar-thumb-hover:
-    #{$uwb-menu-scrollbar-thumb-hover};
+  --uwb-menu-scrollbar-thumb-hover: #{$uwb-menu-scrollbar-thumb-hover};
 
   // ---------- Prices ----------
 
@@ -517,23 +498,17 @@ $focus-ring:
   --uwb-price-out-color: #{$price-out-color};
   --uwb-price-save-color: #{$price-save-color};
 
-  --uwb-price-in-light-color:
-    #{$price-in-light-color};
+  --uwb-price-in-light-color: #{$price-in-light-color};
 
-  --uwb-price-light-color:
-    #{$price-light-color};
+  --uwb-price-light-color: #{$price-light-color};
 
-  --uwb-price-out-light-color:
-    #{$price-out-light-color};
+  --uwb-price-out-light-color: #{$price-out-light-color};
 
-  --uwb-price-save-light-color:
-    #{$price-save-light-color};
+  --uwb-price-save-light-color: #{$price-save-light-color};
 
-  --uwb-profit-color:
-    #{$profit-color};
+  --uwb-profit-color: #{$profit-color};
 
-  --uwb-card-background-color:
-    #{$card-background-color};
+  --uwb-card-background-color: #{$card-background-color};
 
   --uwb-price-in-color: #0f766e;
   --uwb-price-in-soft: #ccfbf1;
@@ -553,19 +528,22 @@ $focus-ring:
   --p-form-field-float-label-focus-color: #{$color-primary};
   --p-floatlabel-focus-color: #{$color-primary};
   // ---------- Spaces ----------
-    --uwb-space-1: #{$space-1};
-    --uwb-space-2: #{$space-2};
-    --uwb-space-3: #{$space-3};
+  --uwb-space-1: #{$space-1};
+  --uwb-space-2: #{$space-2};
+  --uwb-space-3: #{$space-3};
 
   // ---------- Fonts ----------
-    --uwb-font-size-sm: #{$font-size-sm};
-    --uwb-font-size-lg: #{$font-size-lg};
-    --uwb-font-weight-medium: #{$font-weight-medium};
-    --uwb-font-weight-semibold: #{$font-weight-semibold};
+  --uwb-font-size-sm: #{$font-size-sm};
+  --uwb-font-size-lg: #{$font-size-lg};
+  --uwb-font-weight-medium: #{$font-weight-medium};
+  --uwb-font-weight-semibold: #{$font-weight-semibold};
 
   // ---------- Transitions ----------
-    --uwb-transition-fast: #{$transition-fast};
+  --uwb-transition-fast: #{$transition-fast};
 
-    --uwb-control-height-md: #{$control-height-md};
+  --uwb-control-height-md: #{$control-height-md};
+
+  // ---------- Tables ----------
+  --p-datatable-header-cell-selected-background: #{$uwb-table-header-background-color};
 
 }

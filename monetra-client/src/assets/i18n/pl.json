@@ -7,6 +7,7 @@
       "soldStock": "Sprzedane akcje",
       "addAnother": "Dodaj następne",
       "refreshPrice": "Odśwież cenę",
+      "setPrice": "Ustaw cenę",
       "extractData": "Pobierz dane do pliku",
       "chooseDateRange": "Wybierz zakres dat",
       "addNewStockCompany": "Dodaj nową spółkę giełdową",
@@ -148,6 +149,8 @@
   "investment": {
     "purchaseDate": "Data zakupu",
     "purchaseValue": "Wartość zakupu",
+    "manualUnitPrice": "Aktualna cena jednostkowa",
+    "priceCurrency": "Waluta ceny",
     "principal": "Kapitał",
     "cashAmount": "Kwota",
     "averagePurchasePrice": "Średnia cena zakupu",
@@ -176,6 +179,7 @@
     },
     "messages": {
       "refreshPriceFailed": "Nie udało się pobrać ceny z linku",
+      "manualPriceSaved": "Zapisano nową cenę",
       "noSales": "Brak sprzedanych inwestycji w wybranym roku",
       "noInvestments": "Brak aktywnych inwestycji"
     },
