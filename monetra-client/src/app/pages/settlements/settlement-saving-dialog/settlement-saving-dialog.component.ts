@@ -42,6 +42,8 @@ export class SettlementSavingDialogComponent implements OnInit {
 
   formGroup!: FormGroup;
   saleForm!: FormGroup;
+  /** Unit price set by hand; outside formGroup, so saving the investment does not validate it. */
+  readonly manualPrice = new FormControl<number | null>(null, [Validators.required, Validators.min(0)]);
   investment?: Investment;
   sellMode = false;
   saving = false;
@@ -114,6 +116,11 @@ export class SettlementSavingDialogComponent implements OnInit {
     return this.investment?.priceSource === PriceSourceKind.LINK;
   }
 
+  /** The server accepts a hand-set price only for market investments with the manual price source. */
+  get canSetManualPrice(): boolean {
+    return this.investment?.priceSource === PriceSourceKind.MANUAL;
+  }
+
   /** Called when the type changes: offers its price sources and shows only its fields. */
   onTypeChange(): void {
     const rule = this.type ? INVESTMENT_TYPE_RULES[this.type] : null;
@@ -133,11 +140,18 @@ export class SettlementSavingDialogComponent implements OnInit {
     this.updateControls();
   }
 
-  /** Suggests the instrument name as the description when it is still empty. */
+  /**
+   * Takes the price currency from the instrument (its prices come in that currency)
+   * and suggests the instrument name as the description when it is still empty.
+   */
   onInstrumentChange(): void {
-    const description = this.formGroup.get('description')!;
     const instrument = this.instruments.find(i => i.code === this.formGroup.get('instrumentCode')!.value);
-    if (instrument && StringUtils.isEmpty(description.value)) {
+    if (!instrument) {
+      return;
+    }
+    this.formGroup.get('priceCurrency')!.setValue(instrument.currency);
+    const description = this.formGroup.get('description')!;
+    if (StringUtils.isEmpty(description.value)) {
       description.setValue(instrument.name);
     }
   }
@@ -186,6 +200,25 @@ export class SettlementSavingDialogComponent implements OnInit {
     });
   }
 
+  onSetManualPriceClick(): void {
+    if (this.manualPrice.invalid || this.saving) {
+      this.manualPrice.markAsTouched();
+      return;
+    }
+    this.saving = true;
+    this.investmentService.setManualPrice(this.investment!.id, {
+      unitPrice: this.manualPrice.value!,
+      currency: this.investment!.priceCurrency ?? this.investment!.currency
+    }).subscribe({
+      next: () => {
+        this.sharedMessageService.showSuccessMessage(
+          new SharedMessage('global.messages.success', 'investment.messages.manualPriceSaved'));
+        this.ref.close({ save: true });
+      },
+      error: (err: HttpErrorResponse) => this.handleError(err)
+    });
+  }
+
   /** Server error message for the control, if any. */
   serverError(controlName: string): string | null {
     const form = this.sellMode ? this.saleForm : this.formGroup;
@@ -202,6 +235,7 @@ export class SettlementSavingDialogComponent implements OnInit {
       purchaseValue: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
       // market
       averagePurchasePrice: new FormControl<number | null>(null, Validators.required),
+      priceCurrency: new FormControl<Currency>(Currency.PLN, Validators.required),
       priceSource: new FormControl<PriceSourceKind | null>(null, Validators.required),
       instrumentCode: new FormControl<string | null>(null, Validators.required),
       priceRefreshUrl: new FormControl<string | null>(null, [Validators.required, Validators.maxLength(300)]),
@@ -225,6 +259,7 @@ export class SettlementSavingDialogComponent implements OnInit {
       currency: investment.currency,
       purchaseValue: investment.purchaseValue,
       averagePurchasePrice: investment.averagePurchasePrice,
+      priceCurrency: investment.priceCurrency ?? investment.currency,
       priceSource: investment.priceSource,
       instrumentCode: investment.instrumentCode,
       priceRefreshUrl: investment.priceRefreshUrl,
@@ -233,16 +268,19 @@ export class SettlementSavingDialogComponent implements OnInit {
       maturityDate: investment.maturityDate ? DateUtil.fromIsoDate(investment.maturityDate) : null
     });
     this.saleForm.patchValue({ saleValue: investment.currentValue });
+    this.manualPrice.setValue(investment.lastUnitPrice);
   }
 
   /**
    * Hidden fields are disabled, so they are not validated. When editing, the server does not allow
-   * changing the type, currency, price source and instrument, so these stay disabled.
+   * changing the type, currency, price currency, price source and instrument, so these stay disabled.
    */
   private updateControls(): void {
     this.setEnabled('type', !this.isEdit);
     this.setEnabled('currency', !this.isEdit);
     this.setEnabled('averagePurchasePrice', this.isMarket);
+    // an instrument sets the price currency itself
+    this.setEnabled('priceCurrency', this.isMarket && !this.usesInstrument && !this.isEdit);
     this.setEnabled('priceSource', this.isMarket && !this.isEdit);
     this.setEnabled('instrumentCode', this.usesInstrument && !this.isEdit);
     this.setEnabled('priceRefreshUrl', this.usesLink);
@@ -295,6 +333,7 @@ export class SettlementSavingDialogComponent implements OnInit {
       currency: value.currency,
       purchaseValue: value.purchaseValue,
       averagePurchasePrice: this.isMarket ? value.averagePurchasePrice : null,
+      priceCurrency: this.isMarket ? value.priceCurrency : null,
       priceSource: this.isMarket ? value.priceSource : null,
       instrumentCode: this.usesInstrument ? value.instrumentCode : null,
       priceRefreshUrl: this.usesLink ? value.priceRefreshUrl : null,
