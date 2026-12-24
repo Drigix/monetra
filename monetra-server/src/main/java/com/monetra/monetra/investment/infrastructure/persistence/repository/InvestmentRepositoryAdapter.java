@@ -4,6 +4,7 @@ import com.monetra.monetra.investment.application.port.out.InvestmentRepository;
 import com.monetra.monetra.investment.application.query.InterestValuationRow;
 import com.monetra.monetra.investment.application.query.MarketPositionTotals;
 import com.monetra.monetra.investment.application.query.MarketTotals;
+import com.monetra.monetra.investment.domain.model.ForeignPriceAdjustment;
 import com.monetra.monetra.investment.domain.model.InterestRate;
 import com.monetra.monetra.investment.domain.model.InterestValuation;
 import com.monetra.monetra.investment.domain.model.Investment;
@@ -36,6 +37,7 @@ public class InvestmentRepositoryAdapter implements InvestmentRepository {
 
     private final SpringDataInvestmentRepository springDataInvestmentRepository;
     private final InvestmentEntityMapper mapper;
+    private final ForeignPriceAdjustment foreignPriceAdjustment;
 
     @Override
     public Investment save(Investment investment) {
@@ -103,14 +105,16 @@ public class InvestmentRepositoryAdapter implements InvestmentRepository {
 
     @Override
     public List<MarketTotals> summarizeMarketAndNominalByType(UserId ownerId, Currency currency, LocalDate activeAt) {
-        return springDataInvestmentRepository.summarizeMarketAndNominalByType(ownerId.value(), currency, activeAt).stream()
+        return springDataInvestmentRepository.summarizeMarketAndNominalByType(ownerId.value(), currency, activeAt,
+                        foreignPriceAdjustment.factor()).stream()
                 .map(row -> new MarketTotals(row.getType(), row.getCount(), row.getPurchaseValue(), row.getCurrentValue()))
                 .toList();
     }
 
     @Override
     public List<MarketPositionTotals> summarizeMarketPositions(UserId ownerId, Currency currency, LocalDate activeAt) {
-        return springDataInvestmentRepository.summarizeMarketPositions(ownerId.value(), currency, activeAt).stream()
+        return springDataInvestmentRepository.summarizeMarketPositions(ownerId.value(), currency, activeAt,
+                        foreignPriceAdjustment.factor()).stream()
                 .map(row -> new MarketPositionTotals(row.getType(), row.getInstrumentCode(), row.getLabel(),
                         row.getCount(), row.getPurchaseValue(), row.getCurrentValue()))
                 .toList();

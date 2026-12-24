@@ -1,6 +1,7 @@
 package com.monetra.monetra.investment.application.query;
 
 import com.monetra.monetra.investment.domain.model.CapitalizationPeriod;
+import com.monetra.monetra.investment.domain.model.ForeignPriceAdjustment;
 import com.monetra.monetra.investment.domain.model.InstrumentPriceSource;
 import com.monetra.monetra.investment.domain.model.InterestValuation;
 import com.monetra.monetra.investment.domain.model.Investment;
@@ -61,8 +62,8 @@ public record InvestmentView(UUID id,
                              Instant createdAt,
                              Instant updatedAt) {
 
-    public static InvestmentView from(Investment investment, LocalDate valuedAt) {
-        InvestmentValue value = investment.valueAt(valuedAt);
+    public static InvestmentView from(Investment investment, LocalDate valuedAt, ForeignPriceAdjustment adjustment) {
+        InvestmentValue value = investment.valueAt(valuedAt, adjustment);
         Builder b = new Builder();
         switch (investment.valuation()) {
             case MarketValuation market -> {

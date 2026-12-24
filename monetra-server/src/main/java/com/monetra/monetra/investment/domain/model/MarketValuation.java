@@ -62,14 +62,24 @@ public record MarketValuation(Money purchaseValue,
         return Optional.ofNullable(lastQuote);
     }
 
-    public Money currentValue() {
+    /**
+     * Value from the latest quote; when the price currency differs from the investment currency
+     * the value is corrected by the fixed adjustment.
+     */
+    public Money currentValue(ForeignPriceAdjustment adjustment) {
         if (lastQuote == null) {
             return purchaseValue;
         }
-        BigDecimal value = purchaseValue.amount()
-                .multiply(lastQuote.unitPrice().amount())
-                .divide(averagePurchasePrice.amount(), Money.SCALE, RoundingMode.HALF_EVEN);
-        return Money.of(value, purchaseValue.currency());
+        BigDecimal value = purchaseValue.amount().multiply(lastQuote.unitPrice().amount());
+        if (isQuotedInForeignCurrency()) {
+            value = value.multiply(adjustment.factor());
+        }
+        return Money.of(value.divide(averagePurchasePrice.amount(), Money.SCALE, RoundingMode.HALF_EVEN),
+                purchaseValue.currency());
+    }
+
+    public boolean isQuotedInForeignCurrency() {
+        return priceCurrency() != purchaseValue.currency();
     }
 
     MarketValuation withPosition(Money newPurchaseValue, UnitPrice newAveragePurchasePrice) {

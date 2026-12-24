@@ -19,6 +19,7 @@ import com.monetra.monetra.investment.application.port.out.LinkPriceFetcher;
 import com.monetra.monetra.investment.application.query.InvestmentSaleView;
 import com.monetra.monetra.investment.application.query.InvestmentView;
 import com.monetra.monetra.investment.domain.exception.InvestmentNotFoundException;
+import com.monetra.monetra.investment.domain.model.ForeignPriceAdjustment;
 import com.monetra.monetra.investment.domain.model.Investment;
 import com.monetra.monetra.investment.domain.model.InvestmentId;
 import com.monetra.monetra.investment.domain.model.InvestmentSale;
@@ -71,6 +72,7 @@ public class InvestmentCommandService implements OpenInvestmentUseCase,
     private final LinkPriceFetcher linkPriceFetcher;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
+    private final ForeignPriceAdjustment foreignPriceAdjustment;
 
     @Override
     public InvestmentView open(OpenInvestmentCommand command) {
@@ -198,7 +200,7 @@ public class InvestmentCommandService implements OpenInvestmentUseCase,
     }
 
     private InvestmentView view(Investment investment) {
-        return InvestmentView.from(investment, LocalDate.now(clock));
+        return InvestmentView.from(investment, LocalDate.now(clock), foreignPriceAdjustment);
     }
 
     private Investment load(UserId ownerId, InvestmentId id) {

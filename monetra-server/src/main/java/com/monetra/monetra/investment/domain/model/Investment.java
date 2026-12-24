@@ -273,10 +273,12 @@ public class Investment {
 
     /**
      * Value of the investment on the given day.
+     *
+     * @param adjustment applied to market investments quoted in another currency than the investment currency
      */
-    public InvestmentValue valueAt(LocalDate date) {
+    public InvestmentValue valueAt(LocalDate date, ForeignPriceAdjustment adjustment) {
         Money current = switch (valuation) {
-            case MarketValuation market -> market.currentValue();
+            case MarketValuation market -> market.currentValue(adjustment);
             case InterestValuation interest -> InterestCalculator.valueAt(interest, purchaseDate, date);
             case NominalValuation nominal -> nominal.amount();
         };
