@@ -1,6 +1,7 @@
 package com.monetra.monetra.settlement.application.query;
 
 import com.monetra.monetra.settlement.domain.model.Settlement;
+import com.monetra.monetra.settlement.domain.model.SettlementCategoryId;
 import com.monetra.monetra.settlement.domain.model.SettlementOrigin;
 import com.monetra.monetra.settlement.domain.model.SettlementSeriesId;
 import com.monetra.monetra.settlement.domain.model.SettlementType;
@@ -14,11 +15,13 @@ import java.util.UUID;
 /**
  * Read model of one settlement entry, returned by the use cases.
  *
- * @param seriesId {@code null} for a single-month entry
- * @param link     {@code null} when not set
+ * @param seriesId   {@code null} for a single-month entry
+ * @param categoryId {@code null} when no category was chosen
+ * @param link       {@code null} when not set
  */
 public record SettlementView(UUID id,
                              UUID seriesId,
+                             UUID categoryId,
                              SettlementType type,
                              YearMonth period,
                              String description,
@@ -32,6 +35,7 @@ public record SettlementView(UUID id,
         return new SettlementView(
                 settlement.id().value(),
                 settlement.seriesId().map(SettlementSeriesId::value).orElse(null),
+                settlement.categoryId().map(SettlementCategoryId::value).orElse(null),
                 settlement.type(),
                 settlement.period(),
                 settlement.description().value(),

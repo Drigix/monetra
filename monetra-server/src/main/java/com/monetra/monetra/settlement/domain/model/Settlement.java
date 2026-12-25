@@ -25,7 +25,9 @@ import java.util.UUID;
  *     <li>the amount is always greater than zero, the direction is given only by {@link #type()},</li>
  *     <li>the type is set on creation and never changes,</li>
  *     <li>the period is a whole month,</li>
- *     <li>entries not created manually (see {@link SettlementSource}) cannot be changed by the user.</li>
+ *     <li>entries not created manually (see {@link SettlementSource}) cannot be changed by the user,
+ *     except for their category,</li>
+ *     <li>the category is optional and only a label, see {@link SettlementCategory}.</li>
  * </ul>
  */
 public class Settlement {
@@ -33,6 +35,7 @@ public class Settlement {
     private final SettlementId id;
     private final UserId ownerId;
     private SettlementSeriesId seriesId;
+    private SettlementCategoryId categoryId;
     private final SettlementType type;
     private YearMonth period;
     private SettlementDescription description;
@@ -45,6 +48,7 @@ public class Settlement {
     private Settlement(SettlementId id,
                        UserId ownerId,
                        SettlementSeriesId seriesId,
+                       SettlementCategoryId categoryId,
                        SettlementType type,
                        YearMonth period,
                        SettlementDescription description,
@@ -56,6 +60,7 @@ public class Settlement {
         this.id = Objects.requireNonNull(id, "id");
         this.ownerId = Objects.requireNonNull(ownerId, "ownerId");
         this.seriesId = seriesId;
+        this.categoryId = categoryId;
         this.type = Objects.requireNonNull(type, "type");
         this.period = Objects.requireNonNull(period, "period");
         this.description = Objects.requireNonNull(description, "description");
@@ -67,23 +72,26 @@ public class Settlement {
     }
 
     /**
-     * Creates a new entry entered by the user. {@code seriesId} is {@code null} for a single-month entry.
+     * Creates a new entry entered by the user. {@code seriesId} is {@code null} for a single-month entry,
+     * {@code categoryId} is {@code null} when no category was chosen.
      */
     public static Settlement record(UserId ownerId,
                                     SettlementSeriesId seriesId,
+                                    SettlementCategoryId categoryId,
                                     SettlementType type,
                                     YearMonth period,
                                     SettlementDescription description,
                                     ExternalLink link,
                                     Money amount,
                                     Instant now) {
-        return new Settlement(SettlementId.newId(), ownerId, seriesId, type, period, description, link, amount,
+        return new Settlement(SettlementId.newId(), ownerId, seriesId, categoryId, type, period, description, link, amount,
                 SettlementSource.manual(), now, now);
     }
 
     /**
      * Creates an entry from a sold investment: a profit becomes an income, a loss becomes an expense,
-     * with the absolute difference as the amount. Returns empty when there is neither profit nor loss.
+     * with the absolute difference as the amount and the {@link SystemSettlementCategory#MARKET}
+     * category. Returns empty when there is neither profit nor loss.
      */
     public static Optional<Settlement> fromInvestmentSale(UserId ownerId,
                                                           UUID saleId,
@@ -98,8 +106,8 @@ public class Settlement {
             return Optional.empty();
         }
         SettlementType type = result.isPositive() ? SettlementType.IN : SettlementType.OUT;
-        return Optional.of(new Settlement(SettlementId.newId(), ownerId, null, type, soldIn, description, link,
-                result.abs(), SettlementSource.investmentSale(saleId), now, now));
+        return Optional.of(new Settlement(SettlementId.newId(), ownerId, null, SystemSettlementCategory.MARKET.id(),
+                type, soldIn, description, link, result.abs(), SettlementSource.investmentSale(saleId), now, now));
     }
 
     /**
@@ -108,6 +116,7 @@ public class Settlement {
     public static Settlement restore(SettlementId id,
                                      UserId ownerId,
                                      SettlementSeriesId seriesId,
+                                     SettlementCategoryId categoryId,
                                      SettlementType type,
                                      YearMonth period,
                                      SettlementDescription description,
@@ -116,7 +125,7 @@ public class Settlement {
                                      SettlementSource source,
                                      Instant createdAt,
                                      Instant updatedAt) {
-        return new Settlement(id, ownerId, seriesId, type, period, description, link, amount, source,
+        return new Settlement(id, ownerId, seriesId, categoryId, type, period, description, link, amount, source,
                 createdAt, updatedAt);
     }
 
@@ -176,6 +185,18 @@ public class Settlement {
     }
 
     /**
+     * Assigns, replaces or clears ({@code null}) the category. Allowed also for entries created from
+     * an investment sale: the category is only a label and does not change the recorded result.
+     */
+    public void changeCategory(SettlementCategoryId newCategoryId, Instant now) {
+        if (Objects.equals(newCategoryId, categoryId)) {
+            return;
+        }
+        this.categoryId = newCategoryId;
+        touch(now);
+    }
+
+    /**
      * Throws when the user is not allowed to change this entry.
      */
     public void ensureEditable() {
@@ -225,6 +246,10 @@ public class Settlement {
 
     public Optional<SettlementSeriesId> seriesId() {
         return Optional.ofNullable(seriesId);
+    }
+
+    public Optional<SettlementCategoryId> categoryId() {
+        return Optional.ofNullable(categoryId);
     }
 
     public SettlementType type() {

@@ -15,6 +15,7 @@ import com.monetra.monetra.settlement.application.port.in.SummarizeSettlementsUs
 import com.monetra.monetra.settlement.application.port.in.UpdateScope;
 import com.monetra.monetra.settlement.application.port.in.UpdateSettlementCommand;
 import com.monetra.monetra.settlement.application.port.in.UpdateSettlementUseCase;
+import com.monetra.monetra.settlement.domain.model.SettlementCategoryId;
 import com.monetra.monetra.settlement.domain.model.SettlementDescription;
 import com.monetra.monetra.settlement.domain.model.SettlementId;
 import com.monetra.monetra.shared.api.CurrentUserId;
@@ -41,6 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Settlements of the current user (the old {@code /api/settlement}). Dates use {@code yyyy-MM-dd}.
@@ -69,6 +71,7 @@ public class SettlementController {
                 userId,
                 request.type(),
                 MonthRange.of(request.dateFrom(), request.dateTo()),
+                categoryId(request.categoryId()),
                 new SettlementDescription(request.description()),
                 ExternalLink.ofNullable(request.linkUrl()),
                 money(request.amount(), request.currency()));
@@ -85,6 +88,7 @@ public class SettlementController {
                 SettlementId.of(id),
                 request.scope() != null ? request.scope() : UpdateScope.SINGLE,
                 MonthRange.of(request.dateFrom(), dateTo),
+                categoryId(request.categoryId()),
                 new SettlementDescription(request.description()),
                 ExternalLink.ofNullable(request.linkUrl()),
                 money(request.amount(), request.currency()));
@@ -138,6 +142,10 @@ public class SettlementController {
             @RequestParam List<Integer> years,
             @RequestParam(defaultValue = "PLN") Currency currency) {
         return mapper.toYearlySummaryResponses(summarizeSettlementsUseCase.summarizeByYear(userId, years, currency));
+    }
+
+    private static SettlementCategoryId categoryId(UUID value) {
+        return value != null ? new SettlementCategoryId(value) : null;
     }
 
     private static Money money(BigDecimal amount, Currency currency) {
