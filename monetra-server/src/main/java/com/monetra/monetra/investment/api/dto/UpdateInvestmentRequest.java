@@ -19,8 +19,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Edits an investment. The type cannot be changed, so it is not part of the request; the currency, the price source
- * and the instrument code must stay the same as stored (the domain rejects a change).
+ * Edits an investment. The type cannot be changed, so it is not part of the request; the currency, the price currency,
+ * the price source and the instrument code must stay the same as stored (the domain rejects a change).
  */
 public record UpdateInvestmentRequest(
         @NotBlank @Size(min = InvestmentDescription.MIN_LENGTH, max = InvestmentDescription.MAX_LENGTH) String description,
@@ -29,6 +29,7 @@ public record UpdateInvestmentRequest(
         Currency currency,
         @NotNull @Positive @Digits(integer = 17, fraction = 2) BigDecimal purchaseValue,
         @Positive @Digits(integer = 17, fraction = 8) BigDecimal averagePurchasePrice,
+        Currency priceCurrency,
         PriceSourceKind priceSource,
         @Size(max = InstrumentCode.MAX_LENGTH) String instrumentCode,
         @Size(max = PriceRefreshUrl.MAX_LENGTH) String priceRefreshUrl,

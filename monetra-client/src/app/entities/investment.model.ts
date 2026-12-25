@@ -23,10 +23,14 @@ export interface Investment {
   profitPercent: number;
   sellable: boolean;
   // MARKET
+  /** in priceCurrency */
   averagePurchasePrice: number | null;
+  /** currency the asset is quoted in (e.g. USD for a US stock bought for PLN); null for other kinds */
+  priceCurrency: Currency | null;
   priceSource: PriceSourceKind | null;
   instrumentCode: string | null;
   priceRefreshUrl: string | null;
+  /** in priceCurrency */
   lastUnitPrice: number | null;
   lastQuotedAt: string | null;
   // INTEREST
@@ -40,6 +44,8 @@ export interface InvestmentValuationFields {
   currency?: Currency;
   purchaseValue: number;
   averagePurchasePrice?: number | null;
+  /** market only; the investment currency when not given; cannot be changed later */
+  priceCurrency?: Currency | null;
   priceSource?: PriceSourceKind | null;
   instrumentCode?: string | null;
   priceRefreshUrl?: string | null;
@@ -55,7 +61,7 @@ export interface CreateInvestmentRequest extends InvestmentValuationFields {
   purchaseDate: string;
 }
 
-/** The type cannot change; currency, price source and instrument code must stay as stored. */
+/** The type cannot change; currency, price currency, price source and instrument code must stay as stored. */
 export interface UpdateInvestmentRequest extends InvestmentValuationFields {
   description: string;
   linkUrl?: string | null;

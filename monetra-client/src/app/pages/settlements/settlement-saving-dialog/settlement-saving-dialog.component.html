@@ -5,11 +5,11 @@
     @if (investment) {
     <app-form-control [styleClass]="'col-12'">
       <div class="investment-valuation flex flex-wrap gap-4 p-2">
-        <div class="flex flex-column">
+        <div class="label-field flex flex-column">
           <small>{{ 'investment.currentValue' | translate }}</small>
           <strong>{{ investment.currentValue | currency:investment.currency:'symbol-narrow':'1.2-2' }}</strong>
         </div>
-        <div class="flex flex-column">
+        <div class="label-field flex flex-column">
           <small>{{ 'investment.profit' | translate }}</small>
           <strong [ngClass]="investment.profit >= 0 ? 'investment-profit' : 'investment-loss'">
             {{ investment.profit | currency:investment.currency:'symbol-narrow':'1.2-2' }}
@@ -17,9 +17,9 @@
           </strong>
         </div>
         @if (investment.lastUnitPrice !== null) {
-        <div class="flex flex-column">
+        <div class="label-field flex flex-column">
           <small>{{ 'investment.lastUnitPrice' | translate }}</small>
-          <strong>{{ investment.lastUnitPrice | currency:investment.currency:'symbol-narrow':'1.2-8' }}</strong>
+          <strong>{{ investment.lastUnitPrice | currency:(investment.priceCurrency ?? investment.currency):'symbol-narrow':'1.2-8' }}</strong>
         </div>
         }
       </div>
@@ -67,18 +67,19 @@
     @if (usesInstrument) {
     <app-form-control [styleClass]="'col-12 md:col-6'">
       <p-floatlabel>
-        <p-select inputId="instrumentCode" formControlName="instrumentCode" [options]="instruments"
-          optionLabel="name" optionValue="code" [filter]="true" filterBy="name,code" appendTo="body"
-          (onChange)="onInstrumentChange()">
+        <p-select inputId="instrumentCode" formControlName="instrumentCode" [options]="instruments" optionLabel="name"
+          optionValue="code" [filter]="true" filterBy="name,code" appendTo="body" (onChange)="onInstrumentChange()">
           <ng-template #selectedItem let-selectedOption>
             <div class="flex align-items-center gap-2">
-              <app-instrument-icon [iconUrl]="selectedOption.iconUrl" [alt]="selectedOption.name" [size]="15"></app-instrument-icon>
+              <app-instrument-icon [iconUrl]="selectedOption.iconUrl" [alt]="selectedOption.name"
+                [size]="15"></app-instrument-icon>
               <span>{{ selectedOption.name }}</span>
             </div>
           </ng-template>
           <ng-template let-instrument #item>
             <div class="flex align-items-center gap-3 py-1">
-              <app-instrument-icon [iconUrl]="instrument.iconUrl" [alt]="instrument.name" [size]="15"></app-instrument-icon>
+              <app-instrument-icon [iconUrl]="instrument.iconUrl" [alt]="instrument.name"
+                [size]="15"></app-instrument-icon>
               <span class="font-medium">{{ instrument.name }}</span>
               <small>{{ instrument.code }}</small>
             </div>
@@ -101,10 +102,10 @@
     </app-form-control>
     }
 
-    <app-form-control [styleClass]="isMarket ? 'col-12 md:col-4' : 'col-8'">
+    <app-form-control [styleClass]="'col-8'">
       <p-floatlabel>
-        <p-inputNumber inputId="purchaseValue" formControlName="purchaseValue" mode="decimal"
-          [minFractionDigits]="2" [maxFractionDigits]="2" [min]="0.01" />
+        <p-inputNumber inputId="purchaseValue" formControlName="purchaseValue" mode="decimal" [minFractionDigits]="2"
+          [maxFractionDigits]="2" [min]="0.01" />
         <label for="purchaseValue">{{ purchaseValueLabel | translate }}</label>
       </p-floatlabel>
       @if (serverError('purchaseValue'); as error) {
@@ -112,8 +113,15 @@
       }
     </app-form-control>
 
+    <app-form-control [styleClass]="'col-4'">
+      <p-floatlabel>
+        <p-select inputId="currency" formControlName="currency" [options]="currencies" appendTo="body" />
+        <label for="currency">{{ 'settlement.currency' | translate }}</label>
+      </p-floatlabel>
+    </app-form-control>
+
     @if (isMarket) {
-    <app-form-control [styleClass]="'col-12 md:col-4'">
+    <app-form-control [styleClass]="'col-8'">
       <p-floatlabel>
         <p-inputNumber inputId="averagePurchasePrice" formControlName="averagePurchasePrice" mode="decimal"
           [minFractionDigits]="2" [maxFractionDigits]="8" [min]="0" />
@@ -123,14 +131,14 @@
       <small class="p-error">{{ error }}</small>
       }
     </app-form-control>
-    }
 
     <app-form-control [styleClass]="'col-4'">
       <p-floatlabel>
-        <p-select inputId="currency" formControlName="currency" [options]="currencies" appendTo="body" />
-        <label for="currency">{{ 'settlement.currency' | translate }}</label>
+        <p-select inputId="priceCurrency" formControlName="priceCurrency" [options]="currencies" appendTo="body" />
+        <label for="priceCurrency">{{ 'investment.priceCurrency' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
+    }
 
     <app-form-control [styleClass]="'col-12 md:col-6'">
       <p-floatlabel>
@@ -173,6 +181,20 @@
     </app-form-control>
     }
 
+    @if (canSetManualPrice) {
+    <app-form-control [styleClass]="'col-12 md:col-8'">
+      <p-floatlabel>
+        <p-inputNumber inputId="manualPrice" [formControl]="manualPrice" mode="decimal" [minFractionDigits]="2"
+          [maxFractionDigits]="8" [min]="0" />
+        <label for="manualPrice">{{ 'investment.manualUnitPrice' | translate }} ({{ investment?.priceCurrency ?? investment?.currency }})</label>
+      </p-floatlabel>
+    </app-form-control>
+    <app-form-control [styleClass]="'col-12 md:col-4 flex align-items-center'">
+      <p-button styleClass="ui-button_size_150" type="button" icon="pi pi-pencil" [disabled]="saving"
+        [label]="'global.buttons.setPrice' | translate" (onClick)="onSetManualPriceClick()"></p-button>
+    </app-form-control>
+    }
+
     @if (canSell || canRefreshPrice) {
     <app-form-control [styleClass]="'col-12 investment-actions flex justify-content-end gap-2'">
       @if (canRefreshPrice) {
@@ -190,16 +212,16 @@
 }
 
 @if (sellMode) {
-<app-form [formGroup]="saleForm" cancelIcon="pi pi-arrow-left" [disabledButtonOption]="saving"
-  (ngSubmit)="onSave()" (cancel)="onCloseDialog()">
+<app-form [formGroup]="saleForm" cancelIcon="pi pi-arrow-left" [disabledButtonOption]="saving" (ngSubmit)="onSave()"
+  (cancel)="onCloseDialog()">
   <app-form-grid form-body>
     <app-form-control [styleClass]="'col-12'">
       <span>{{ investment?.description }}</span>
     </app-form-control>
     <app-form-control [styleClass]="'col-8'">
       <p-floatlabel>
-        <p-inputNumber inputId="saleValue" formControlName="saleValue" mode="decimal"
-          [minFractionDigits]="2" [maxFractionDigits]="2" [min]="0" />
+        <p-inputNumber inputId="saleValue" formControlName="saleValue" mode="decimal" [minFractionDigits]="2"
+          [maxFractionDigits]="2" [min]="0" />
         <label for="saleValue">{{ 'investment.saleValue' | translate }}</label>
       </p-floatlabel>
       @if (serverError('saleValue'); as error) {

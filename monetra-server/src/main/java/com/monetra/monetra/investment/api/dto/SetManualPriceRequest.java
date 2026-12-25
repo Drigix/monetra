@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 /**
  * @param unitPrice current price of one unit
- * @param currency  optional, PLN when not given; must be the investment currency
+ * @param currency  optional, the price currency of the investment when not given; must be that currency
  */
 public record SetManualPriceRequest(
         @NotNull @Positive @Digits(integer = 17, fraction = 8) BigDecimal unitPrice,

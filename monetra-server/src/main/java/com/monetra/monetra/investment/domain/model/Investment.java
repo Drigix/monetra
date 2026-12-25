@@ -25,7 +25,9 @@ import java.util.Optional;
  * Invariants:
  * <ul>
  *     <li>the type is set on creation and never changes; the {@link Valuation} kind always matches it,</li>
- *     <li>the currency (the currency of the valuation) never changes; every amount and price is in it,</li>
+ *     <li>the currency (the currency of the valuation) never changes; every amount is in it,</li>
+ *     <li>the price currency of a market valuation (the currency the asset is quoted in) never changes;
+ *     every unit price is in it,</li>
  *     <li>the kind of the {@link PriceSource} never changes, and an instrument code can never be edited;
  *     the only transition is {@link #detachInstrument(Instant)}, when the instrument is removed,</li>
  *     <li>a fixed-term investment matures after its purchase date,</li>
@@ -160,6 +162,7 @@ public class Investment {
     public void revisePosition(Money newPurchaseValue, UnitPrice newAveragePurchasePrice, Instant now) {
         MarketValuation market = market();
         ensureCurrency(newPurchaseValue.currency());
+        ensurePriceCurrency(market, newAveragePurchasePrice.currency());
         this.valuation = market.withPosition(newPurchaseValue, newAveragePurchasePrice);
         touch(now);
     }
@@ -231,7 +234,7 @@ public class Investment {
     public void setManualPrice(PriceQuote quote, Instant now) {
         MarketValuation market = market();
         ensurePriceSource(market, PriceSourceKind.MANUAL);
-        ensureCurrency(quote.currency());
+        ensurePriceCurrency(market, quote.currency());
         this.valuation = market.withQuote(quote);
         touch(now);
     }
@@ -270,10 +273,12 @@ public class Investment {
 
     /**
      * Value of the investment on the given day.
+     *
+     * @param adjustment applied to market investments quoted in another currency than the investment currency
      */
-    public InvestmentValue valueAt(LocalDate date) {
+    public InvestmentValue valueAt(LocalDate date, ForeignPriceAdjustment adjustment) {
         Money current = switch (valuation) {
-            case MarketValuation market -> market.currentValue();
+            case MarketValuation market -> market.currentValue(adjustment);
             case InterestValuation interest -> InterestCalculator.valueAt(interest, purchaseDate, date);
             case NominalValuation nominal -> nominal.amount();
         };
@@ -293,6 +298,15 @@ public class Investment {
 
     public boolean isOwnedBy(UserId userId) {
         return ownerId.equals(userId);
+    }
+
+    /**
+     * Currency the asset is quoted in; every unit price of a market-valued investment is in it.
+     *
+     * @throws ValuationMismatchException for an investment that is not market-valued
+     */
+    public Currency priceCurrency() {
+        return market().priceCurrency();
     }
 
     /**
@@ -325,7 +339,7 @@ public class Investment {
 
     private boolean applyQuote(MarketValuation market, PriceQuote quote, Instant now) {
         Objects.requireNonNull(quote, "quote");
-        ensureCurrency(quote.currency());
+        ensurePriceCurrency(market, quote.currency());
         if (market.latestQuote().map(quote::isOlderThan).orElse(false)) {
             return false;
         }
@@ -348,6 +362,12 @@ public class Investment {
     private void ensurePriceSource(MarketValuation market, PriceSourceKind expected) {
         if (market.priceSource().kind() != expected) {
             throw ValuationMismatchException.priceSourceMismatch(id, market.priceSource().kind(), expected);
+        }
+    }
+
+    private static void ensurePriceCurrency(MarketValuation market, Currency other) {
+        if (market.priceCurrency() != other) {
+            throw new CurrencyMismatchException(market.priceCurrency(), other);
         }
     }
 

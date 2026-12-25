@@ -63,3 +63,8 @@ monetra:
       DE: [TWELVE_DATA, YAHOO_FINANCE]
       US: [TWELVE_DATA, YAHOO_FINANCE]
       CRYPTO: [TWELVE_DATA, YAHOO_FINANCE]
+  investment:
+    valuation:
+      # Fixed correction in percent of market investments quoted in another currency (e.g. a USD stock bought
+      # for PLN): approximates the exchange rate change since the purchase
+      foreign-price-adjustment-percent: ${USD_STOCK_MARKET_STATIC_PERCENT:0}

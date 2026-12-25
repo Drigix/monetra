@@ -17,6 +17,7 @@ import com.monetra.monetra.investment.application.query.MarketTotals;
 import com.monetra.monetra.investment.application.query.MonthlyInvestmentSaleSummary;
 import com.monetra.monetra.investment.application.query.MonthlySaleTotals;
 import com.monetra.monetra.investment.domain.exception.InvestmentNotFoundException;
+import com.monetra.monetra.investment.domain.model.ForeignPriceAdjustment;
 import com.monetra.monetra.investment.domain.model.InvestmentId;
 import com.monetra.monetra.investment.domain.model.InvestmentType;
 import com.monetra.monetra.shared.domain.exception.DomainValidationException;
@@ -58,18 +59,19 @@ public class InvestmentQueryService implements GetInvestmentUseCase,
     private final InvestmentRepository investmentRepository;
     private final InvestmentSaleRepository saleRepository;
     private final Clock clock;
+    private final ForeignPriceAdjustment foreignPriceAdjustment;
 
     @Override
     public InvestmentView get(UserId ownerId, InvestmentId investmentId) {
         return investmentRepository.findById(ownerId, investmentId)
-                .map(investment -> InvestmentView.from(investment, LocalDate.now(clock)))
+                .map(investment -> InvestmentView.from(investment, LocalDate.now(clock), foreignPriceAdjustment))
                 .orElseThrow(() -> new InvestmentNotFoundException(investmentId));
     }
 
     @Override
     public List<InvestmentView> listActive(UserId ownerId, LocalDate date) {
         return investmentRepository.findAllActiveAt(ownerId, date).stream()
-                .map(investment -> InvestmentView.from(investment, date))
+                .map(investment -> InvestmentView.from(investment, date, foreignPriceAdjustment))
                 .toList();
     }
 

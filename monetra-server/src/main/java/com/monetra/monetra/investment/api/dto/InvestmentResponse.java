@@ -15,6 +15,7 @@ import java.time.LocalDate;
  *
  * @param profitPercent unrealized result in percent of the purchase value, e.g. {@code 12.50}
  * @param sellable      {@code true} for market-valued types (stocks, crypto, gold, silver)
+ * @param priceCurrency market only: currency of the average purchase price and of the last unit price
  */
 public record InvestmentResponse(String id,
                                  InvestmentType type,
@@ -30,6 +31,7 @@ public record InvestmentResponse(String id,
                                  BigDecimal profitPercent,
                                  boolean sellable,
                                  BigDecimal averagePurchasePrice,
+                                 Currency priceCurrency,
                                  PriceSourceKind priceSource,
                                  String instrumentCode,
                                  String priceRefreshUrl,

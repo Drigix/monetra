@@ -50,6 +50,8 @@ public interface SpringDataInvestmentRepository extends JpaRepository<Investment
                COUNT(i) AS count,
                SUM(i.purchaseValue) AS purchaseValue,
                SUM(CASE WHEN i.lastUnitPrice IS NULL THEN i.purchaseValue
+                        WHEN i.priceCurrency <> i.currency
+                            THEN i.purchaseValue * i.lastUnitPrice * :foreignPriceFactor / i.averagePurchasePrice
                         ELSE i.purchaseValue * i.lastUnitPrice / i.averagePurchasePrice END) AS currentValue
           FROM InvestmentEntity i
          WHERE i.userId = :userId AND i.currency = :currency AND i.purchaseDate <= :date
@@ -59,7 +61,8 @@ public interface SpringDataInvestmentRepository extends JpaRepository<Investment
         """)
     List<TypeTotalsRow> summarizeMarketAndNominalByType(@Param("userId") UUID userId,
                                                         @Param("currency") Currency currency,
-                                                        @Param("date") LocalDate date);
+                                                        @Param("date") LocalDate date,
+                                                        @Param("foreignPriceFactor") BigDecimal foreignPriceFactor);
 
     /**
      * Market investments bought on or before {@code date}, grouped by type and instrument; investments without
@@ -72,6 +75,8 @@ public interface SpringDataInvestmentRepository extends JpaRepository<Investment
                COUNT(i) AS count,
                SUM(i.purchaseValue) AS purchaseValue,
                SUM(CASE WHEN i.lastUnitPrice IS NULL THEN i.purchaseValue
+                        WHEN i.priceCurrency <> i.currency
+                            THEN i.purchaseValue * i.lastUnitPrice * :foreignPriceFactor / i.averagePurchasePrice
                         ELSE i.purchaseValue * i.lastUnitPrice / i.averagePurchasePrice END) AS currentValue
           FROM InvestmentEntity i
          WHERE i.userId = :userId AND i.currency = :currency AND i.purchaseDate <= :date
@@ -81,7 +86,8 @@ public interface SpringDataInvestmentRepository extends JpaRepository<Investment
         """)
     List<PositionTotalsRow> summarizeMarketPositions(@Param("userId") UUID userId,
                                                      @Param("currency") Currency currency,
-                                                     @Param("date") LocalDate date);
+                                                     @Param("date") LocalDate date,
+                                                     @Param("foreignPriceFactor") BigDecimal foreignPriceFactor);
 
     /**
      * Fields needed to value bonds and deposits active at some day between {@code from} and {@code to}.
