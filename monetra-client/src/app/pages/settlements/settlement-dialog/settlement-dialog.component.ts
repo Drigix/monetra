@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Currency } from '@entities/enums/currency.enum';
@@ -14,9 +14,13 @@ import { SharedMessageService } from '@services/shared-message.service';
 import { DateUtil } from '@shared/date/date.util';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subscription } from 'rxjs';
+import { SettlementCategory, SettlementCategoryOption } from '@entities/settlement-category.model';
+import { SettlementCategoriesService } from '@services/settlement-category.service';
+import { SettlementCategoryUtil } from '@shared/utils/settlement-category.util';
+import { TranslateService } from '@ngx-translate/core';
 
 /** Form fields the server can report violations for. */
-const SERVER_FIELDS = ['description', 'linkUrl', 'amount', 'currency', 'dateFrom', 'dateTo'];
+const SERVER_FIELDS = ['description', 'linkUrl', 'amount', 'currency', 'dateFrom', 'dateTo', 'categoryId'];
 
 /** dateFrom must not be after dateTo (compared by month). */
 const monthRangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
@@ -44,16 +48,16 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
   dialogType?: ButtonClickType;
   settlement?: Settlement;
   saving = false;
+  settlementCategories: SettlementCategoryOption[] = [];
 
   private scopeSubscription?: Subscription;
-
-  constructor(
-    private formBuilder: FormBuilder,
-    private ref: DynamicDialogRef,
-    private config: DynamicDialogConfig,
-    private settlementsService: SettlementsService,
-    private sharedMessageService: SharedMessageService
-  ) { }
+  private readonly settlementsService = inject(SettlementsService);
+  private readonly settlementCategoriesService = inject(SettlementCategoriesService);
+  private readonly sharedMessageService = inject(SharedMessageService);
+  private readonly translateService = inject(TranslateService);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly ref = inject(DynamicDialogRef);
+  private readonly config = inject(DynamicDialogConfig);
 
   ngOnInit(): void {
     this.dialogType = this.config.data.clickType;
@@ -62,6 +66,7 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
     this.settlement = this.dialogType === 'edit' ? this.config.data.selectedSettlement : undefined;
     this.createFormGroup();
     this.loadPageValues();
+    this.loadSettlementCategories();
   }
 
   ngOnDestroy(): void {
@@ -83,7 +88,8 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
         currency: this.settlement.currency ?? Currency.PLN,
         dateFrom: period,
         dateTo: period,
-        applyToSeries: false
+        applyToSeries: false,
+        categoryId: this.settlement.categoryId
       });
     }
   }
@@ -97,7 +103,8 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
       currency: new FormControl<Currency>(Currency.PLN, Validators.required),
       dateFrom: new FormControl<Date>(this.date, Validators.required),
       dateTo: new FormControl<Date>(this.date, Validators.required),
-      applyToSeries: new FormControl<boolean>(false, { nonNullable: true })
+      applyToSeries: new FormControl<boolean>(false, { nonNullable: true }),
+      categoryId: new FormControl<string | null>(null)
     }, { validators: monthRangeValidator });
 
     if (this.dialogType === 'edit') {
@@ -142,7 +149,8 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
       description: value.description.trim(),
       linkUrl: SettlementDialogComponent.blankToNull(value.linkUrl),
       amount: value.amount,
-      currency: value.currency
+      currency: value.currency,
+      categoryId: value.categoryId
     };
     this.saving = true;
     this.settlementsService.createSettlement(request).subscribe({
@@ -177,7 +185,8 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
       description: value.description.trim(),
       linkUrl: SettlementDialogComponent.blankToNull(value.linkUrl),
       amount: value.amount,
-      currency: value.currency
+      currency: value.currency,
+      categoryId: value.categoryId
     };
     this.saving = true;
     this.settlementsService.updateSettlement(settlementId, request).subscribe({
@@ -198,6 +207,18 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
       dateTo.disable({ emitEvent: false });
     }
     this.formGroup.updateValueAndValidity();
+  }
+
+  private loadSettlementCategories(): void {
+    this.settlementCategoriesService.getAllSettlementCategories().subscribe({
+      next: (categories: SettlementCategory[]) => {
+        this.settlementCategories = SettlementCategoryUtil.toOptions(categories, this.translateService);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.sharedMessageService.showErrorMessage(
+          new SharedMessage('global.messages.error', 'global.messages.errorDetails'));
+      }
+    });
   }
 
   /** Shows field violations under the controls and the error detail in a toast. */

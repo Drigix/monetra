@@ -23,14 +23,12 @@ export interface Investment {
   profitPercent: number;
   sellable: boolean;
   // MARKET
-  /** in priceCurrency */
   averagePurchasePrice: number | null;
   /** currency the asset is quoted in (e.g. USD for a US stock bought for PLN); null for other kinds */
   priceCurrency: Currency | null;
   priceSource: PriceSourceKind | null;
   instrumentCode: string | null;
   priceRefreshUrl: string | null;
-  /** in priceCurrency */
   lastUnitPrice: number | null;
   lastQuotedAt: string | null;
   // INTEREST

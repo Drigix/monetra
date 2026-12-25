@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, EventEmitter, inject, Input, LOCALE_ID, OnChanges, Output } from '@angular/core';
 import { Settlement } from '@entities/settlement.model';
+import { SettlementCategoryOption } from '@entities/settlement-category.model';
 import { ButtonClickType } from '@entities/types/button-click.types';
 import { EmitSettlementPreviewType } from '@entities/types/emit-types';
 import { PriceType } from '@entities/types/price.types';
@@ -10,16 +11,17 @@ import { Currency } from '@entities/enums/currency.enum';
 import { InvestmentSummaryUtil } from '@shared/utils/investment-summary.util';
 
 @Component({
-    selector: 'app-settlement-preview',
-    templateUrl: './settlement-preview.component.html',
-    styleUrls: ['./settlement-preview.component.scss'],
-    standalone: false
+  selector: 'app-settlement-preview',
+  templateUrl: './settlement-preview.component.html',
+  styleUrls: ['./settlement-preview.component.scss'],
+  standalone: false
 })
 export class SettlementPreviewComponent implements OnChanges {
 
   @Input() settlements: (Settlement | Investment)[] = [];
   @Input() selectedSettlement?: Settlement | Investment;
   @Input() priceType?: PriceType;
+  @Input() categories?: Map<string, SettlementCategoryOption>;
 
   @Output() emitButtonClick = new EventEmitter<EmitSettlementPreviewType>();
 
@@ -42,7 +44,7 @@ export class SettlementPreviewComponent implements OnChanges {
   }
 
   onFilterChange(event: any): void {
-    if(this.searchInput && this.searchInput.length > 0) {
+    if (this.searchInput && this.searchInput.length > 0) {
       const searchValue = this.searchInput.toLowerCase();
       this.settlements = this.handleSettlements.filter(hs => hs.description?.toLowerCase()?.includes(searchValue));
     } else {
@@ -76,11 +78,11 @@ export class SettlementPreviewComponent implements OnChanges {
     let string = style;
     switch (this.priceType) {
       case 'in': string += 'in';
-      break;
+        break;
       case 'out': string += 'out';
-      break;
+        break;
       case 'save': string += 'save';
-      break;
+        break;
     }
     return string;
   }
@@ -89,11 +91,11 @@ export class SettlementPreviewComponent implements OnChanges {
     let string = style;
     switch (this.priceType) {
       case 'in': string = string.replace('?', 'in');
-      break;
+        break;
       case 'out': string = string.replace('?', 'out');
-      break;
+        break;
       case 'save': string = string.replace('?', 'save');
-      break;
+        break;
     }
     return string;
   }
@@ -102,11 +104,11 @@ export class SettlementPreviewComponent implements OnChanges {
     let string = '';
     switch (this.priceType) {
       case 'in': string = 'pi pi-plus';
-      break;
+        break;
       case 'out': string = 'pi pi-minus';
-      break;
+        break;
       case 'save': string = 'pi pi-percentage';
-      break;
+        break;
     }
     return string;
   }
@@ -140,6 +142,12 @@ export class SettlementPreviewComponent implements OnChanges {
   /** Unrealized result of an investment, null for incomes and expenses. */
   getProfit(settlement: Settlement | Investment): Investment | null {
     return this.priceType === 'save' ? settlement as Investment : null;
+  }
+
+  /** Category of an income or expense, if it has one and the categories are already loaded. */
+  getCategory(settlement: Settlement | Investment): SettlementCategoryOption | undefined {
+    const categoryId = this.priceType === 'save' ? null : (settlement as Settlement).categoryId;
+    return categoryId ? this.categories?.get(categoryId) : undefined;
   }
 
   /** False for entries created from an investment sale (read only). */

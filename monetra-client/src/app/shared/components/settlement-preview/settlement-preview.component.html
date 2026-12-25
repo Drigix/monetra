@@ -102,6 +102,17 @@
 
           <div class="settlement-description">
 
+            @if (getCategory(settlement); as category) {
+              <i
+                class="pi pi-fw settlement-category-icon"
+                [ngClass]="category.icon"
+                [style.color]="category.color"
+                [attr.aria-label]="category.label"
+                role="img"
+                [title]="category.label"
+              ></i>
+            }
+
             <a
               *ngIf="settlement.linkUrl"
               class="settlement-link"

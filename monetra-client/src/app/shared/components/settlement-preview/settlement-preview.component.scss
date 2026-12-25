@@ -297,6 +297,10 @@
   font-weight: var(--uwb-font-weight-medium);
 }
 
+.settlement-category-icon {
+  flex-shrink: 0;
+}
+
 .settlement-link {
   display: inline-flex;
   align-items: center;

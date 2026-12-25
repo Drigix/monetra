@@ -51,6 +51,7 @@
   },
   "settlement": {
     "description": "Opis",
+    "category": "Kategoria",
     "linkUrl": "Link do elementu",
     "refreshPriceUrl": "Link do odświeżania ceny",
     "price": "Koszt",
@@ -88,6 +89,24 @@
       "gold": "Złoto",
       "crypto": "Kryptowaluty",
       "none": "Nie zainwestowane"
+    },
+    "categories": {
+      "MARKET": "Inwestycje",
+      "JOB_SALARY": "Wypłata",
+      "GROCERIES": "Zakupy spożywcze",
+      "EATING_OUT": "Jedzenie na mieście",
+      "ELECTRONICS": "Elektronika",
+      "SUBSCRIPTION": "Subskrypcje",
+      "TAX": "Podatki",
+      "HYGIENE": "Higiena i kosmetyki",
+      "CLOTHES": "Ubrania",
+      "SPORT": "Sport",
+      "LOAN": "Kredyty i raty",
+      "SUPPLEMENTS": "Suplementy",
+      "HEALTH": "Zdrowie",
+      "ENTERTAINMENT": "Rozrywka",
+      "TRANSPORT": "Transport i podróże",
+      "OTHER": "Inne"
     },
     "chartHeaders": {
       "moneyYearBalance": "Roczny bilans pieniędzy",
