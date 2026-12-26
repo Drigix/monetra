@@ -2,7 +2,10 @@ import { Component, inject, OnInit, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Settlement } from '@entities/settlement.model';
 import { EmitSettlementPreviewType } from '@entities/types/emit-types';
+import { SettlementCategoryOption } from '@entities/settlement-category.model';
+import { SettlementCategoriesService } from '@services/settlement-category.service';
 import { DateUtil } from '@shared/date/date.util';
+import { SettlementCategoryUtil } from '@shared/utils/settlement-category.util';
 import { DialogService } from 'primeng/dynamicdialog';
 import { SettlementDialogComponent } from './settlement-dialog/settlement-dialog.component';
 import { SettlementsService } from '@services/settlement.service';
@@ -53,6 +56,7 @@ export class SettlementsComponent implements OnInit {
 
   private readonly dialogService = inject(DialogService);
   private readonly settlementsService = inject(SettlementsService);
+  private readonly settlementCategoriesService = inject(SettlementCategoriesService);
   private readonly investmentService = inject(InvestmentService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly translateService = inject(TranslateService);
@@ -63,6 +67,23 @@ export class SettlementsComponent implements OnInit {
   private readonly investmentChartMapper = inject(InvestmentChartMapper);
 
   readonly InvestmentType = InvestmentType;
+
+  /** Categories by id, for the icons on the income and expense lists. */
+  readonly settlementCategories = toSignal(
+    this.settlementCategoriesService.getAllSettlementCategories().pipe(
+      // waits for the translation file, which may still be loading when the page opens
+      switchMap(categories => this.translateService.get('settlement.category').pipe(
+        map(() => SettlementCategoryUtil.toOptions(categories, this.translateService)),
+      )),
+      map(options => new Map(options.map(option => [option.id, option]))),
+      catchError(err => {
+        // the lists work without the icons
+        console.error(err);
+        return of(new Map<string, SettlementCategoryOption>());
+      }),
+    ),
+    { initialValue: new Map<string, SettlementCategoryOption>() },
+  );
 
   // ----- Income / expense summaries ---------------------------------------------------------
 

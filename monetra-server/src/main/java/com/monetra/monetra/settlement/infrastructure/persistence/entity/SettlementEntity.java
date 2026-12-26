@@ -43,6 +43,10 @@ public class SettlementEntity {
     @Column(name = "series_id")
     private UUID seriesId;
 
+    /** Null when no category was chosen. */
+    @Column(name = "settlement_category_id")
+    private UUID categoryId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "type", length = 3, nullable = false)
     private SettlementType type;

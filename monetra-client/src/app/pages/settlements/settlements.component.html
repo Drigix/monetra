@@ -15,11 +15,11 @@
   <div class="grid">
     <div class="col-12 lg:col-8 grid m-0">
       <app-settlement-preview class="col-12 md:col-6" [settlements]="settlementsIn" [priceType]="'in'"
-        (emitButtonClick)="openDialog($event)">
+        [categories]="settlementCategories()" (emitButtonClick)="openDialog($event)">
       </app-settlement-preview>
 
       <app-settlement-preview class="col-12 md:col-6" [settlements]="settlementsOut" [priceType]="'out'"
-        (emitButtonClick)="openDialog($event)">
+        [categories]="settlementCategories()" (emitButtonClick)="openDialog($event)">
       </app-settlement-preview>
 
       <app-sumarrizer-settlement class="col-12" [values]="(monthSummaryCards$ | async) ?? []">

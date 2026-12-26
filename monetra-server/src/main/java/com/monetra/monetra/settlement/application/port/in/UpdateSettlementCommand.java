@@ -1,5 +1,6 @@
 package com.monetra.monetra.settlement.application.port.in;
 
+import com.monetra.monetra.settlement.domain.model.SettlementCategoryId;
 import com.monetra.monetra.settlement.domain.model.SettlementDescription;
 import com.monetra.monetra.settlement.domain.model.SettlementId;
 import com.monetra.monetra.shared.domain.model.ExternalLink;
@@ -17,12 +18,14 @@ import java.util.Objects;
  *     link and amount, missing months of {@code range} are created (old {@code updateAllRecords} behaviour).</li>
  * </ul>
  *
- * @param link optional, may be {@code null}
+ * @param categoryId optional, {@code null} clears the category
+ * @param link       optional, may be {@code null}
  */
 public record UpdateSettlementCommand(UserId ownerId,
                                       SettlementId settlementId,
                                       UpdateScope scope,
                                       MonthRange range,
+                                      SettlementCategoryId categoryId,
                                       SettlementDescription description,
                                       ExternalLink link,
                                       Money amount) {

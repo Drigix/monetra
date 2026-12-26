@@ -1,6 +1,7 @@
 package com.monetra.monetra.settlement.infrastructure.persistence.mapper;
 
 import com.monetra.monetra.settlement.domain.model.Settlement;
+import com.monetra.monetra.settlement.domain.model.SettlementCategoryId;
 import com.monetra.monetra.settlement.domain.model.SettlementDescription;
 import com.monetra.monetra.settlement.domain.model.SettlementId;
 import com.monetra.monetra.settlement.domain.model.SettlementSeriesId;
@@ -26,6 +27,7 @@ public class SettlementEntityMapper {
                 new SettlementId(entity.getId()),
                 new UserId(entity.getUserId()),
                 entity.getSeriesId() == null ? null : new SettlementSeriesId(entity.getSeriesId()),
+                entity.getCategoryId() == null ? null : new SettlementCategoryId(entity.getCategoryId()),
                 entity.getType(),
                 toYearMonth(entity.getPeriod()),
                 new SettlementDescription(entity.getDescription()),
@@ -54,6 +56,7 @@ public class SettlementEntityMapper {
      */
     public void copyToEntity(Settlement settlement, SettlementEntity entity) {
         entity.setSeriesId(settlement.seriesId().map(SettlementSeriesId::value).orElse(null));
+        entity.setCategoryId(settlement.categoryId().map(SettlementCategoryId::value).orElse(null));
         entity.setType(settlement.type());
         entity.setPeriod(toDate(settlement.period()));
         entity.setDescription(settlement.description().value());

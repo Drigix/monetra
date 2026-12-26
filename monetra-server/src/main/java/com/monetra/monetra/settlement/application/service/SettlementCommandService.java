@@ -8,10 +8,13 @@ import com.monetra.monetra.settlement.application.port.in.RecordSettlementUseCas
 import com.monetra.monetra.settlement.application.port.in.UpdateScope;
 import com.monetra.monetra.settlement.application.port.in.UpdateSettlementCommand;
 import com.monetra.monetra.settlement.application.port.in.UpdateSettlementUseCase;
+import com.monetra.monetra.settlement.application.port.out.SettlementCategoryRepository;
 import com.monetra.monetra.settlement.application.port.out.SettlementRepository;
 import com.monetra.monetra.settlement.application.query.SettlementView;
+import com.monetra.monetra.settlement.domain.exception.SettlementCategoryNotFoundException;
 import com.monetra.monetra.settlement.domain.exception.SettlementNotFoundException;
 import com.monetra.monetra.settlement.domain.model.Settlement;
+import com.monetra.monetra.settlement.domain.model.SettlementCategoryId;
 import com.monetra.monetra.settlement.domain.model.SettlementId;
 import com.monetra.monetra.settlement.domain.model.SettlementSeriesId;
 import com.monetra.monetra.settlement.domain.model.SettlementSource;
@@ -43,16 +46,19 @@ public class SettlementCommandService implements RecordSettlementUseCase,
         RecordInvestmentSaleSettlementUseCase {
 
     private final SettlementRepository settlementRepository;
+    private final SettlementCategoryRepository settlementCategoryRepository;
     private final Clock clock;
 
     @Override
     public List<SettlementView> record(RecordSettlementCommand command) {
+        requireAvailableCategory(command.ownerId(), command.categoryId());
         Instant now = Instant.now(clock);
         SettlementSeriesId seriesId = command.range().isSingleMonth() ? null : SettlementSeriesId.newId();
         List<Settlement> settlements = command.range().months().stream()
                 .map(month -> Settlement.record(
                         command.ownerId(),
                         seriesId,
+                        command.categoryId(),
                         command.type(),
                         month,
                         command.description(),
@@ -68,6 +74,7 @@ public class SettlementCommandService implements RecordSettlementUseCase,
     @Override
     public SettlementView update(UpdateSettlementCommand command) {
         Settlement target = load(command.ownerId(), command.settlementId());
+        requireAvailableCategory(command.ownerId(), command.categoryId());
         Instant now = Instant.now(clock);
         return switch (command.scope()) {
             case SINGLE -> updateSingle(target, command, now);
@@ -108,6 +115,7 @@ public class SettlementCommandService implements RecordSettlementUseCase,
 
     private SettlementView updateSingle(Settlement target, UpdateSettlementCommand command, Instant now) {
         target.revise(command.description(), command.link(), command.amount(), now);
+        target.changeCategory(command.categoryId(), now);
         target.moveTo(command.range().from(), now);
         return SettlementView.from(settlementRepository.save(target));
     }
@@ -135,9 +143,10 @@ public class SettlementCommandService implements RecordSettlementUseCase,
             Settlement existing = byMonth.get(month);
             if (existing != null) {
                 existing.applySeriesChange(command.description(), command.link(), command.amount(), now);
+                existing.changeCategory(command.categoryId(), now);
                 toSave.add(existing);
             } else {
-                toSave.add(Settlement.record(command.ownerId(), seriesId, target.type(), month,
+                toSave.add(Settlement.record(command.ownerId(), seriesId, command.categoryId(), target.type(), month,
                         command.description(), command.link(), command.amount(), now));
             }
         }
@@ -150,6 +159,15 @@ public class SettlementCommandService implements RecordSettlementUseCase,
                 .findFirst()
                 .map(SettlementView::from)
                 .orElseThrow();
+    }
+
+    /**
+     * The foreign key only checks that the category exists, not that the user may use it.
+     */
+    private void requireAvailableCategory(UserId ownerId, SettlementCategoryId categoryId) {
+        if (categoryId != null && settlementCategoryRepository.findById(ownerId, categoryId).isEmpty()) {
+            throw new SettlementCategoryNotFoundException(categoryId);
+        }
     }
 
     private Settlement load(UserId ownerId, SettlementId id) {

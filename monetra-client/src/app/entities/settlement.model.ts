@@ -7,6 +7,7 @@ export interface Settlement {
   id: string;
   /** null for a single-month entry */
   seriesId: string | null;
+  categoryId: string | null;
   type: SettlementType;
   /** month of the entry, format yyyy-MM */
   period: string;
@@ -20,6 +21,7 @@ export interface Settlement {
 
 export interface CreateSettlementRequest {
   type: SettlementType;
+  categoryId?: string | null;
   dateFrom: string;
   dateTo: string;
   description: string;
@@ -39,4 +41,5 @@ export interface UpdateSettlementRequest {
   amount: number;
   /** PLN when not given */
   currency?: Currency;
+  categoryId?: string | null;
 }
