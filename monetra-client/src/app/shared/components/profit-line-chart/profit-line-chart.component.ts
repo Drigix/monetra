@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { BarLineData } from '@shared/charts/bar-chart.builder';
+import { MoneyUtil } from '@shared/utils/money.util';
 
 @Component({
     selector: 'app-profit-line-chart',
@@ -53,5 +54,9 @@ export class ProfitLineChartComponent implements OnInit {
                 }
             }
         };
+    }
+
+    formatAmount(value: number): string {
+        return MoneyUtil.format(value);
     }
 }

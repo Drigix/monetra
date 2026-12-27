@@ -1,0 +1,19 @@
+<div class="category-list">
+    @for (share of shares; track share.categoryId) {
+    <button type="button" class="category-row" [class.category-row-selected]="share.categoryId === selectedCategoryId"
+        [attr.aria-pressed]="share.categoryId === selectedCategoryId" (click)="categoryClick.emit(share)">
+        <i class="pi pi-fw category-icon" [ngClass]="share.icon" [style.color]="share.color" aria-hidden="true"></i>
+        <span class="category-content">
+            <span class="category-text">
+                <span class="category-name">{{ share.label }}</span>
+                <span class="category-amount">{{ formatAmount(share) }}</span>
+                <span class="category-percent">{{ formatPercent(share) }}</span>
+            </span>
+            <p-progressBar styleClass="category-bar" [value]="share.barValue" [showValue]="false" [color]="share.color"
+                aria-hidden="true" />
+        </span>
+    </button>
+    } @empty {
+    <p class="category-empty">{{ 'settlement.balanceChart.noEntries' | translate }}</p>
+    }
+</div>

@@ -13,7 +13,9 @@
       "addNewStockCompany": "Dodaj nową spółkę giełdową",
       "login": "Zaloguj się",
       "refreshAllStockPrices": "Odśwież wszystkie ceny spółek giełdowych",
-      "compareYears": "Porównaj lata"
+      "compareYears": "Porównaj lata",
+      "showCategories": "Pokaż kategorie",
+      "hideCategories": "Ukryj kategorie"
     },
     "header": {
       "addSettlementInHeader": "Nowy przychód",
@@ -111,6 +113,18 @@
     "chartHeaders": {
       "moneyYearBalance": "Roczny bilans pieniędzy",
       "bondsAndDeposits": "Obligacje i lokaty"
+    },
+    "balanceChart": {
+      "balanceCaption": "Bilans miesiąca w tys. zł",
+      "categoryCaption": "{{category}} w tys. zł",
+      "categorySummary": "{{total}} w {{year}} roku, średnio {{average}} miesięcznie",
+      "showAllCategories": "Pokaż wszystkie kategorie",
+      "wholeYear": "Cały {{year}} rok",
+      "backToYear": "Wróć do całego roku",
+      "monthHint": "Kliknij miesiąc na wykresie, aby zobaczyć tylko jego sumy.",
+      "thousands": "{{value}} tys.",
+      "noCategory": "Bez kategorii",
+      "noEntries": "Brak wpisów w wybranym okresie."
     },
     "chartDetails": {
       "currentPrice": "Aktualna cena",

@@ -30,7 +30,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { CascadeSelectModule } from 'primeng/cascadeselect';
-import {SelectModule} from "primeng/select";
+import { SelectModule } from "primeng/select";
 import { DataExtractorSelectComponent } from './data-extractor-select/data-extractor-select.component';
 import { SplitButtonModule } from 'primeng/splitbutton';
 import { DataExtractorService } from '@services/data-extractor.service';
@@ -47,6 +47,9 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TagModule } from 'primeng/tag';
 import { TableModule } from 'primeng/table';
 import { SelectButtonModule } from 'primeng/selectbutton';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { SettlementBalanceChartComponent } from './settlement-balance-chart/settlement-balance-chart.component';
+import { SettlementBalanceCategoryListViewComponent } from './settlement-balance-category-list-view/settlement-balance-category-list-view.component';
 
 @NgModule({
   imports: [
@@ -82,7 +85,8 @@ import { SelectButtonModule } from 'primeng/selectbutton';
     CheckboxModule,
     TagModule,
     TableModule,
-    SelectButtonModule
+    SelectButtonModule,
+    ProgressBarModule
   ],
   exports: [
     CommonModule,
@@ -127,7 +131,9 @@ import { SelectButtonModule } from 'primeng/selectbutton';
     CheckboxModule,
     TagModule,
     TableModule,
-    SelectButtonModule
+    SelectButtonModule,
+    SettlementBalanceChartComponent,
+    SettlementBalanceCategoryListViewComponent
   ],
   declarations: [
     DateChangerComponent,
@@ -142,7 +148,9 @@ import { SelectButtonModule } from 'primeng/selectbutton';
     DataExtractorSelectComponent,
     CustomStockCompanyDataViewComponent,
     FileUploadComponent,
-    InstrumentIconComponent
+    InstrumentIconComponent,
+    SettlementBalanceChartComponent,
+    SettlementBalanceCategoryListViewComponent
   ],
   providers: [
     DialogService,

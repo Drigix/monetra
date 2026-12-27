@@ -1,0 +1,79 @@
+.category-list {
+    columns: 2 300px;
+    column-gap: 2rem;
+}
+
+.category-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    break-inside: avoid;
+
+    border: 0;
+    border-radius: var(--uwb-radius-md);
+    background: transparent;
+    color: var(--uwb-text);
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &.category-row-selected {
+        background: var(--p-surface-800);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--uwb-text);
+        outline-offset: -2px;
+    }
+}
+
+.category-icon {
+    flex-shrink: 0;
+    font-size: 1.125rem;
+}
+
+.category-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.category-text {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.375rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.category-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+}
+
+.category-amount {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.category-percent {
+    width: 2.75rem;
+    color: var(--uwb-text-subtle);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.category-empty {
+    margin: 0.5rem 0;
+    color: var(--uwb-text-subtle);
+}
+
+:host ::ng-deep .category-bar.p-progressbar {
+    display: block;
+    height: 6px;
+    border-radius: 0 3px 3px 0;
+    background: transparent;
+}
