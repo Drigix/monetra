@@ -1,11 +1,17 @@
 <div class="card">
   <p-chart type="line" [data]="data" [options]="options" />
 </div>
-<div class="summarize-prizes flex justify-content-center align-items-center text-3xl font-bold pt-4">
-  <span [ngClass]="'summarize-prize-buy'" class="mx-2 p-3">
-       {{purchaseTotal | currency:'PLN':'symbol-narrow': '2.0'}}
-  </span>
-  <span [ngClass]="'summarize-prize-in'" class="mx-2 p-3">
-      {{currentTotal | currency:'PLN':'symbol-narrow': '2.0'}}
-  </span>
+<div class="price-labels pt-4">
+  <div class="price-label">
+    <span class="price-content">
+      <span class="price-legend" style="--legend-color: var(--uwb-price-save-color)">{{ 'investment.purchaseValue' | translate }}</span>
+      <span class="price-value">{{ formatAmount(purchaseTotal) }}</span>
+    </span>
+  </div>
+  <div class="price-label">
+    <span class="price-content">
+      <span class="price-legend" style="--legend-color: var(--uwb-price-in-color)">{{ 'investment.currentValue' | translate }}</span>
+      <span class="price-value">{{ formatAmount(currentTotal) }}</span>
+    </span>
+  </div>
 </div>

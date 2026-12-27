@@ -1,0 +1,89 @@
+<div class="balance-header">
+    @if (selectedCategory; as selected) {
+    <span class="balance-category">
+        <i class="pi" [ngClass]="selected.share.icon" [style.color]="selected.share.color" aria-hidden="true"></i>
+        {{ selected.share.label }}
+    </span>
+    <span>{{ 'settlement.balanceChart.categorySummary' | translate: {
+        total: formatAmount(categoryTotal), year: year, average: formatAmount(categoryAverage) } }}</span>
+    <button type="button" class="balance-link" (click)="clearCategory()">
+        {{ 'settlement.balanceChart.showAllCategories' | translate }}
+    </button>
+    } @else {
+    <span class="price-legend balance-in">{{ 'settlement.type.in' | translate }}</span>
+    <span class="price-legend balance-out">{{ 'settlement.type.out' | translate }}</span>
+    }
+    <p-button class="balance-compare" severity="secondary" [outlined]="true"
+        [label]="'global.buttons.compareYears' | translate" (onClick)="onActionButtonClicked('compare-years')" />
+</div>
+
+<p-chart type="bar" height="360px" [data]="chartData" [options]="options" [plugins]="plugins"
+    [ariaLabel]="'settlement.chartHeaders.moneyYearBalance' | translate" />
+<p class="balance-caption">
+    @if (selectedCategory; as selected) {
+    {{ 'settlement.balanceChart.categoryCaption' | translate: { category: selected.share.label } }}
+    } @else {
+    {{ 'settlement.balanceChart.balanceCaption' | translate }}
+    }
+</p>
+
+<div class="balance-period">
+    @if (selectedMonth !== null) {
+    <h3>{{ selectedMonthName }} {{ year }}</h3>
+    <button type="button" class="balance-link" (click)="selectMonth(null)">
+        {{ 'settlement.balanceChart.backToYear' | translate }}
+    </button>
+    } @else {
+    <h3>{{ 'settlement.balanceChart.wholeYear' | translate: { year: year } }}</h3>
+    <span>{{ 'settlement.balanceChart.monthHint' | translate }}</span>
+    }
+</div>
+
+<div class="price-labels">
+    <button type="button" class="price-label"
+        [attr.aria-expanded]="settlementCategoryTypeClick === 'showSettlementIncomeCategories'"
+        (click)="settlementCategoryClick('in')">
+        <span class="price-content">
+            <span class="price-legend balance-in">{{ 'settlement.type.in' | translate }}</span>
+            <span class="price-value">{{ formatAmount(summarizePrizesLeft) }}</span>
+        </span>
+        <span class="category-button">
+            @if (settlementCategoryTypeClick === 'showSettlementIncomeCategories') {
+            {{ 'global.buttons.hideCategories' | translate }}
+            <i class="pi pi-chevron-up"></i>
+            } @else {
+            {{ 'global.buttons.showCategories' | translate }}
+            <i class="pi pi-chevron-down"></i>
+            }
+        </span>
+    </button>
+    <button type="button" class="price-label"
+        [attr.aria-expanded]="settlementCategoryTypeClick === 'showSettlementExpenseCategories'"
+        (click)="settlementCategoryClick('out')">
+        <span class="price-content">
+            <span class="price-legend balance-out">{{ 'settlement.type.out' | translate }}</span>
+            <span class="price-value">{{ formatAmount(summarizePrizesRight) }}</span>
+        </span>
+        <span class="category-button">
+            @if (settlementCategoryTypeClick === 'showSettlementExpenseCategories') {
+            {{ 'global.buttons.hideCategories' | translate }}
+            <i class="pi pi-chevron-up"></i>
+            } @else {
+            {{ 'global.buttons.showCategories' | translate }}
+            <i class="pi pi-chevron-down"></i>
+            }
+        </span>
+    </button>
+    <div class="price-label price-label-balance">
+        <span class="price-content">
+            <span>{{ 'settlement.type.balance' | translate }}</span>
+            <span class="price-value">{{ formatAmount(balance, true) }}</span>
+        </span>
+    </div>
+</div>
+
+@if (settlementCategoryTypeClick) {
+<app-settlement-balance-category-list-view class="balance-categories" [settlements]="listedSettlements"
+    [categories]="categories" [selectedCategoryId]="selectedCategoryId" (categoryClick)="onCategoryClick($event)">
+</app-settlement-balance-category-list-view>
+}

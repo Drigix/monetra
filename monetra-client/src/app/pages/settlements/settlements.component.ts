@@ -90,7 +90,7 @@ export class SettlementsComponent implements OnInit {
   /** Month (yyyy-MM) chosen in the top date changer; drives the month summary cards. */
   private readonly selectedSummaryMonth$ = new BehaviorSubject<string>(DateUtil.toYearMonth(this.date));
   /** Year chosen in the date changer above the year chart; drives the income/expense year chart. */
-  private readonly selectedYearChartYear$ = new BehaviorSubject<number>(this.date.getFullYear());
+  readonly selectedYearChartYear$ = new BehaviorSubject<number>(this.date.getFullYear());
   /** Emits after entries were added, changed or deleted, so the summaries are fetched again. */
   private readonly settlementSummaryRefresh$ = new BehaviorSubject<void>(undefined);
   /** Monthly sums per year, shared by the month cards and the year chart (one request per year). */
@@ -113,6 +113,21 @@ export class SettlementsComponent implements OnInit {
   ]).pipe(
     switchMap(([year]) => this.getMonthlySettlementSummary(year)),
     map(months => this.chartMapper.toYearBar(months)),
+  );
+
+  /** Entries of the selected chart year, for the categories below the income/expense year chart. */
+  readonly yearSettlements$ = combineLatest([
+    this.selectedYearChartYear$.pipe(distinctUntilChanged()),
+    this.settlementSummaryRefresh$,
+  ]).pipe(
+    switchMap(([year]) => this.settlementsService.getSettlementsBetweenDates(new Date(year, 0), new Date(year, 11)).pipe(
+      catchError(err => {
+        console.error(err);
+        this.sharedMessageService.showErrorMessage(
+          new SharedMessage('global.messages.error', err?.error?.detail ?? 'global.messages.errorDetails'));
+        return of([] as Settlement[]);
+      }),
+    )),
   );
 
   // ----- Investments -------------------------------------------------------------------------

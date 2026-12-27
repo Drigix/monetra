@@ -12,6 +12,17 @@ export interface ChartPalette {
     saving: SeriesStyle;
 }
 
+/** The canvas does not know CSS variables, so a color like var(--p-orange-500) is replaced with its value. */
+export function resolveCssColor(color: string): string {
+    const name = /^var\((--[\w-]+)\)$/.exec(color)?.[1];
+    return name ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() : color;
+}
+
+/** The color mixed with the background of the page, for the parts of a chart that are only a context. */
+export function fadeColor(color: string): string {
+    return `color-mix(in srgb, ${color} 32%, ${resolveCssColor('var(--p-surface-900)')})`;
+}
+
 /** Colors come from the theme CSS variables, so charts follow the theme. */
 export function readChartPalette(): ChartPalette {
     const css = getComputedStyle(document.documentElement);

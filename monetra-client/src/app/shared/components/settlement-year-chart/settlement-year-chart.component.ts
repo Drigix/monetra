@@ -8,6 +8,14 @@ import {
 import { TranslateService } from "@ngx-translate/core";
 import { ButtonClickType } from '@entities/types/button-click.types';
 import { BarLineData } from '@shared/charts/bar-chart.builder';
+import { MoneyUtil } from '@shared/utils/money.util';
+
+/** Sum of one series of the chart, e.g. the purchase value of all positions. */
+interface SeriesSum {
+  label: string;
+  color: string;
+  value: string;
+}
 
 @Component({
   selector: 'app-settlement-year-chart',
@@ -30,16 +38,13 @@ export class SettlementYearChartComponent implements OnInit, OnChanges {
     return this._data;
   }
 
-  @Input() investment = false;
   @Input() showSoldInvestmentButton = false;
-  @Input() showCompareYearsButton = false;
 
   @Output() emitSoldInvestment = new EventEmitter();
 
   options: any;
   documentStyle: any;
-  summarizePrizesLeft: number = 0;
-  summarizePrizesRight: number = 0;
+  sums: SeriesSum[] = [];
 
   private _data: BarLineData = { labels: [], datasets: [] };
 
@@ -95,19 +100,12 @@ export class SettlementYearChartComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data']) {
-      this.summarizePrizesLeft = 0;
-      this.summarizePrizesRight = 0;
-      if (this.investment) {
-        const dataBuy = this.data?.datasets![0];
-        const dataCurrent = this.data?.datasets![1];
-        dataBuy?.data?.forEach(d => this.summarizePrizesLeft! += Number(d));
-        dataCurrent?.data?.forEach(d => this.summarizePrizesRight! += Number(d));
-      } else {
-        const dataIn = this.data?.datasets![0];
-        const dataOut = this.data?.datasets![1];
-        dataIn?.data?.forEach(d => this.summarizePrizesLeft! += Number(d));
-        dataOut?.data?.forEach(d => this.summarizePrizesRight! += Number(d));
-      }
+      // the label and the color come from the series, so they always match its bars
+      this.sums = this.data?.datasets?.map(dataset => ({
+        label: dataset.label ?? '',
+        color: dataset.backgroundColor as string,
+        value: MoneyUtil.format(dataset.data.reduce<number>((sum, value) => sum + Number(value), 0))
+      })) ?? [];
     }
   }
 

@@ -44,20 +44,22 @@
 
     <div class="grid m-0 md:m-2">
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.chartHeaders.moneyYearBalance' | translate">
-        <app-settlement-year-chart class="block w-full" [data]="(incomeExpenseYearChart$ | async)!"
-          [showCompareYearsButton]="true" (emitSoldInvestment)="onSettlementYearChartActionButtonClicked($event)">
-        </app-settlement-year-chart>
+        <app-settlement-balance-chart class="block w-full" [data]="(incomeExpenseYearChart$ | async)!"
+          [year]="(selectedYearChartYear$ | async)!" [settlements]="(yearSettlements$ | async) ?? []"
+          [categories]="settlementCategories()"
+          (emitActionButtonClicked)="onSettlementYearChartActionButtonClicked($event)">
+        </app-settlement-balance-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.stock' | translate">
-        <app-settlement-year-chart #stockComponent class="block w-full" [investment]="true"
+        <app-settlement-year-chart #stockComponent class="block w-full"
           [showSoldInvestmentButton]="true" [data]="(stockChart$ | async)!"
           (emitSoldInvestment)="onSettlementYearChartActionButtonClicked($event)">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.crypto' | translate">
-        <app-settlement-year-chart #cryptoComponent class="block w-full" [investment]="true"
+        <app-settlement-year-chart #cryptoComponent class="block w-full"
           [data]="(cryptoChart$ | async)!">
         </app-settlement-year-chart>
       </p-panel>
@@ -65,7 +67,7 @@
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.gold' | translate">
         <app-sumarrizer-settlement class="block w-full"
           [values]="(goldCards$ | async) ?? []"></app-sumarrizer-settlement>
-        <app-settlement-year-chart #goldComponent class="block w-full" [investment]="true"
+        <app-settlement-year-chart #goldComponent class="block w-full"
           [data]="(goldChart$ | async)!">
         </app-settlement-year-chart>
       </p-panel>
@@ -73,16 +75,16 @@
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.savingTypes.silver' | translate">
         <app-sumarrizer-settlement class="block w-full"
           [values]="(silverCards$ | async) ?? []"></app-sumarrizer-settlement>
-        <app-settlement-year-chart #silverComponent class="block w-full" [investment]="true"
+        <app-settlement-year-chart #silverComponent class="block w-full"
           [data]="(silverChart$ | async)!">
         </app-settlement-year-chart>
       </p-panel>
 
       <p-panel class="col-12 p-1 md:p-2" [header]="'settlement.chartHeaders.bondsAndDeposits' | translate">
         @if (interestChart$ | async; as interest) {
-          <app-profit-line-chart #bondsAndDepositComponent class="block w-full" [data]="interest.chart"
-            [purchaseTotal]="interest.purchaseTotal" [currentTotal]="interest.currentTotal">
-          </app-profit-line-chart>
+        <app-profit-line-chart #bondsAndDepositComponent class="block w-full" [data]="interest.chart"
+          [purchaseTotal]="interest.purchaseTotal" [currentTotal]="interest.currentTotal">
+        </app-profit-line-chart>
         }
       </p-panel>
     </div>
