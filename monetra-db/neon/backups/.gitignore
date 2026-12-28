@@ -1,0 +1,3 @@
+# Dumps contain financial data and password hashes: never commit them
+*
+!.gitignore
