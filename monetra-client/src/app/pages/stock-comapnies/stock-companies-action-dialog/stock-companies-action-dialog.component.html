@@ -2,66 +2,60 @@
   <app-form-grid form-body>
     <app-form-control [styleClass]="'col-12'">
       <p-floatlabel>
-        <p-select
-            inputId="market"
-            formControlName="market"
-            [options]="markets"
-            optionLabel="name"
-            optionValue="value"
-            appendTo="body"
-            (onChange)="onMarketChange($event.value)">
+        <p-select inputId="market" formControlName="market" [options]="markets" optionLabel="name" optionValue="value"
+          appendTo="body" (onChange)="onMarketChange($event.value)">
         </p-select>
         <label for="market">{{ 'stockCompanies.market' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
     <app-form-control [styleClass]="'col-12'">
       <p-floatlabel>
-        <input pInputText id="code" formControlName="code" maxlength="20"/>
+        <input pInputText id="code" formControlName="code" maxlength="20" />
         <label htmlFor="code">{{ 'stockCompanies.code' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
     <app-form-control [styleClass]="'col-12'">
       <p-floatlabel>
-        <input pInputText id="name" formControlName="name" maxlength="100"/>
+        <input pInputText id="name" formControlName="name" maxlength="100" />
         <label htmlFor="name">{{ 'stockCompanies.name' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
     <app-form-control [styleClass]="'col-12'">
       <p-floatlabel>
-        <input pInputText type="number" id="price" formControlName="price" min="0" step="any"/>
+        <input pInputText type="number" id="price" formControlName="price" min="0" step="any" />
         <label htmlFor="price">{{ 'stockCompanies.price' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
     <app-form-control [styleClass]="'col-12'">
       <p-floatlabel>
-        <p-select
-            inputId="currency"
-            formControlName="currency"
-            [options]="currencies"
-            optionLabel="value"
-            optionValue="value"
-            appendTo="body">
+        <p-select inputId="currency" formControlName="currency" [options]="currencies" optionLabel="value"
+          optionValue="value" appendTo="body">
         </p-select>
         <label for="currency">{{ 'stockCompanies.currency' | translate }}</label>
       </p-floatlabel>
     </app-form-control>
     <app-form-control [styleClass]="'col-12'">
-      <div class="flex flex-col items-center gap-3">
-        @if (showCurrentIcon) {
-          <app-instrument-icon [iconUrl]="instrument?.iconUrl" [alt]="instrument?.name ?? 'logo'" [size]="80"></app-instrument-icon>
+      <div class="company-icon">
+        @if (iconPreview) {
+        <img class="company-icon-preview" [src]="iconPreview" [alt]="'stockCompanies.icon' | translate" />
+        } @else {
+        <app-instrument-icon [iconUrl]="showCurrentIcon ? instrument?.iconUrl : null" [alt]="instrument?.name ?? 'logo'"
+          [size]="80"></app-instrument-icon>
         }
-        <app-file-upload
-          [imageSrc]="iconPreview"
-          [chooseLabel]="'stockCompanies.icon'"
-          [accept]="iconAccept"
-          [maxFileSize]="iconMaxFileSize"
-          (fileChange)="onIconFileChange($event)"
-          (imageSrcChange)="onIconPreviewChange($event)">
-        </app-file-upload>
-        @if (canRemoveIcon) {
-          <p-button type="button" severity="secondary" variant="text" icon="pi pi-times" [label]="'stockCompanies.removeIcon' | translate" (onClick)="onRemoveIcon()"></p-button>
-        }
-        <small class="text-surface-500">{{ 'stockCompanies.iconHint' | translate }}</small>
+        <div class="company-icon-content">
+          <div class="company-icon-actions">
+            <app-file-upload [showPreview]="false" [chooseIcon]="canRemoveIcon ? 'pi pi-pencil' : 'pi pi-plus'"
+              [chooseLabel]="canRemoveIcon ? 'stockCompanies.changeIcon' : 'stockCompanies.addIcon'"
+              [accept]="iconAccept" [maxFileSize]="iconMaxFileSize" (fileChange)="onIconFileChange($event)"
+              (imageSrcChange)="onIconPreviewChange($event)">
+            </app-file-upload>
+            @if (canRemoveIcon) {
+            <p-button type="button" severity="danger" variant="outlined" icon="pi pi-trash"
+              [label]="'stockCompanies.removeIcon' | translate" (onClick)="onRemoveIcon()"></p-button>
+            }
+          </div>
+          <small class="hint-label">{{ 'stockCompanies.iconHint' | translate }}</small>
+        </div>
       </div>
     </app-form-control>
   </app-form-grid>

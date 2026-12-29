@@ -5,9 +5,12 @@ import { ButtonModule } from 'primeng/button';
 @Component({
     selector: 'app-file-upload',
     template: `
-        <div class="flex flex-col items-center file-upload gap-6">
-            <p-fileupload mode="basic" [customUpload]="true" [auto]="true" [accept]="accept" [maxFileSize]="maxFileSize" (uploadHandler)="onFileSelect($event)" [chooseLabel]="chooseLabel! | translate" [chooseButtonProps]="{ severity: 'secondary', variant: 'outlined' }" />
-            @if (imageSrc) {
+        <div class="file-upload">
+            <p-fileupload mode="basic" [customUpload]="true" [auto]="true" [accept]="accept" [maxFileSize]="maxFileSize" (uploadHandler)="onFileSelect($event)" [chooseLabel]="chooseLabel! | translate" [chooseIcon]="chooseIcon"
+                invalidFileSizeMessageSummary="" [invalidFileSizeMessageDetail]="'fileUpload.invalidSize' | translate"
+                invalidFileTypeMessageSummary="" [invalidFileTypeMessageDetail]="'fileUpload.invalidType' | translate"
+                [chooseButtonProps]="{ severity: 'secondary', variant: 'outlined' }" />
+            @if (showPreview && imageSrc) {
                 <img [src]="imageSrc" alt="Image" class="shadow-md rounded-xl w-full sm:w-64" />
             }
         </div>
@@ -17,6 +20,8 @@ import { ButtonModule } from 'primeng/button';
 })
 export class FileUploadComponent {
     @Input() chooseLabel?: string;
+    @Input() chooseIcon?: string;
+    @Input() showPreview = true;
     @Input() imageSrc: string | null = null;
     @Input() accept?: string;
     @Input() maxFileSize?: number;
