@@ -1,3 +1,23 @@
+.file-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
 .file-upload img {
     max-width: 80px;
+}
+
+// The secondary outlined button of the theme is too dark on a dark background and looks disabled.
+:host ::ng-deep .p-fileupload-choose-button.p-button.p-button-secondary.p-button-outlined {
+    color: var(--uwb-text-strong);
+    border-color: var(--uwb-text-muted);
+
+    &:enabled:hover,
+    &:enabled:active {
+        color: var(--uwb-text);
+        background: rgba(148, 163, 184, 0.16);
+        border-color: var(--uwb-text-subtle);
+    }
 }

@@ -1,0 +1,56 @@
+.company-icon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.company-icon app-instrument-icon {
+  flex-shrink: 0;
+}
+
+// Without an icon the preview is an empty slot, not a bright tile.
+.company-icon ::ng-deep .instrument-icon-placeholder {
+  color: var(--uwb-text-subtle);
+  background: transparent;
+  border: 1px dashed var(--uwb-text-muted);
+}
+
+.company-icon-preview {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.company-icon-content {
+  display: flex;
+  flex: 1 1 14rem; // moves under the icon when there is no room beside it
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.company-icon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// The upload wrappers do not take part in the layout, so a validation message
+// takes its own row under the buttons instead of pushing them apart.
+.company-icon-actions ::ng-deep {
+  app-file-upload,
+  .file-upload,
+  p-fileupload,
+  .p-fileupload-basic {
+    display: contents;
+  }
+
+  p-message {
+    flex-basis: 100%;
+    order: 1;
+  }
+}

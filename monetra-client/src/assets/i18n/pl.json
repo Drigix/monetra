@@ -149,6 +149,10 @@
       "deleteSeries": "Cała seria"
     }
   },
+  "fileUpload": {
+    "invalidSize": "Plik jest za duży.",
+    "invalidType": "Nieobsługiwany format pliku."
+  },
   "stockCompanies": {
     "market": "Rynek",
     "code": "Symbol (ticker)",
@@ -156,6 +160,8 @@
     "price": "Aktualna cena",
     "currency": "Waluta",
     "icon": "Ikona",
+    "addIcon": "Dodaj ikonę",
+    "changeIcon": "Zmień ikonę",
     "removeIcon": "Usuń ikonę",
     "iconHint": "PNG, JPEG lub WEBP, maksymalnie 256 KB",
     "addStockCompany": "Utwórz nową spółkę giełdową",

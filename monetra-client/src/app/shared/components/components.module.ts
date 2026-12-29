@@ -50,6 +50,8 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { SettlementBalanceChartComponent } from './settlement-balance-chart/settlement-balance-chart.component';
 import { SettlementBalanceCategoryListViewComponent } from './settlement-balance-category-list-view/settlement-balance-category-list-view.component';
+import { SumOrgSpinnerDirective } from '@shared/directives/spinner/spinner.directive';
+import { SumOrgSpinnerComponent } from '@shared/directives/spinner/spinner.component';
 
 @NgModule({
   imports: [
@@ -86,7 +88,9 @@ import { SettlementBalanceCategoryListViewComponent } from './settlement-balance
     TagModule,
     TableModule,
     SelectButtonModule,
-    ProgressBarModule
+    ProgressBarModule,
+    SumOrgSpinnerComponent,
+    SumOrgSpinnerDirective
   ],
   exports: [
     CommonModule,
@@ -133,7 +137,9 @@ import { SettlementBalanceCategoryListViewComponent } from './settlement-balance
     TableModule,
     SelectButtonModule,
     SettlementBalanceChartComponent,
-    SettlementBalanceCategoryListViewComponent
+    SettlementBalanceCategoryListViewComponent,
+    SumOrgSpinnerComponent,
+    SumOrgSpinnerDirective
   ],
   declarations: [
     DateChangerComponent,
