@@ -32,7 +32,7 @@
             icon="pi pi-plus"
             [rounded]="true"
             [text]="true"
-            pTooltip="Dodaj"
+            [pTooltip]="'global.buttons.add' | translate"
             tooltipPosition="top"
             (onClick)="onButtonClick('add')"
           ></p-button>
@@ -43,10 +43,22 @@
             [rounded]="true"
             [text]="true"
             [disabled]="!isEditable(selectedSettlement)"
-            pTooltip="Edytuj"
+            [pTooltip]="'global.buttons.edit' | translate"
             tooltipPosition="top"
             (onClick)="onButtonClick('edit')"
           ></p-button>
+          @if (['in', 'out'].includes(priceType!)) {
+            <p-button
+              class="settlement-action settlement-action-files"
+              icon="pi pi-copy"
+              [rounded]="true"
+              [text]="true"
+              [disabled]="!isEditable(selectedSettlement)"
+              [pTooltip]="'global.buttons.copy' | translate"
+              tooltipPosition="top"
+              (onClick)="onButtonClick('copy')"
+            ></p-button>
+          }
 
           <p-button
             class="settlement-action settlement-action-delete"
@@ -54,7 +66,7 @@
             [rounded]="true"
             [text]="true"
             [disabled]="!isEditable(selectedSettlement)"
-            pTooltip="Usuń"
+            [pTooltip]="'global.buttons.delete' | translate"
             tooltipPosition="top"
             (onClick)="onButtonClick('delete')"
           ></p-button>
@@ -66,7 +78,7 @@
               [rounded]="true"
               [text]="true"
               [disabled]="isRefreshDisabled()"
-              pTooltip="Odśwież"
+              [pTooltip]="'global.buttons.refreshPrice' | translate"
               tooltipPosition="top"
               (onClick)="onButtonClick('refresh')"
             ></p-button>
@@ -76,7 +88,7 @@
               icon="pi pi-chart-line"
               [rounded]="true"
               [text]="true"
-              pTooltip="Niezrealizowany zysk"
+              [pTooltip]="'global.buttons.unrealizedProfit' | translate"
               tooltipPosition="top"
               (onClick)="onButtonClick('unrealized-profit')"
             ></p-button>

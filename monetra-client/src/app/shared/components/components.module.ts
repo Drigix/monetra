@@ -52,7 +52,7 @@ import { SettlementBalanceChartComponent } from './settlement-balance-chart/sett
 import { SettlementBalanceCategoryListViewComponent } from './settlement-balance-category-list-view/settlement-balance-category-list-view.component';
 import { SumOrgSpinnerDirective } from '@shared/directives/spinner/spinner.directive';
 import { SumOrgSpinnerComponent } from '@shared/directives/spinner/spinner.component';
-
+import {TooltipModule} from 'primeng/tooltip';
 @NgModule({
   imports: [
     CommonModule,
@@ -90,7 +90,8 @@ import { SumOrgSpinnerComponent } from '@shared/directives/spinner/spinner.compo
     SelectButtonModule,
     ProgressBarModule,
     SumOrgSpinnerComponent,
-    SumOrgSpinnerDirective
+    SumOrgSpinnerDirective,
+    TooltipModule
   ],
   exports: [
     CommonModule,
@@ -139,7 +140,8 @@ import { SumOrgSpinnerComponent } from '@shared/directives/spinner/spinner.compo
     SettlementBalanceChartComponent,
     SettlementBalanceCategoryListViewComponent,
     SumOrgSpinnerComponent,
-    SumOrgSpinnerDirective
+    SumOrgSpinnerDirective,
+    TooltipModule
   ],
   declarations: [
     DateChangerComponent,

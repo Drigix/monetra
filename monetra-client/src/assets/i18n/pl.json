@@ -15,7 +15,12 @@
       "refreshAllStockPrices": "Odśwież wszystkie ceny spółek giełdowych",
       "compareYears": "Porównaj lata",
       "showCategories": "Pokaż kategorie",
-      "hideCategories": "Ukryj kategorie"
+      "hideCategories": "Ukryj kategorie",
+      "add": "Dodaj",
+      "edit": "Edytuj",
+      "copy": "Kopiuj",
+      "delete": "Usuń",
+      "unrealizedProfit": "Niezrealizowany zysk"
     },
     "header": {
       "addSettlementInHeader": "Nowy przychód",
