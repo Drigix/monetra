@@ -61,6 +61,7 @@ dependencies {
 
 	// Report export: PDF, XLSX, CSV (JSON via Jackson from the web starter)
 	implementation "com.github.librepdf:openpdf:${openPdfVersion}"
+	implementation "com.github.librepdf:openpdf-fonts-extra:${openPdfVersion}"
 	implementation "org.apache.poi:poi-ooxml:${poiVersion}"
 	implementation "org.apache.commons:commons-csv:${commonsCsvVersion}"
 
