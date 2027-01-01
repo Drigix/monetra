@@ -277,6 +277,7 @@ export class SettlementsComponent implements OnInit {
         break;
       }
       case 'add':
+      case 'copy':
       case 'edit': {
         if (emitSettlementPreviewType.priceType === 'save') {
           this.openSettlementSaveDialog(emitSettlementPreviewType);

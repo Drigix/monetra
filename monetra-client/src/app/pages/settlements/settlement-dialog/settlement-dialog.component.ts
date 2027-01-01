@@ -63,7 +63,13 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
     this.dialogType = this.config.data.clickType;
     this.type = SettlementDialogComponent.toSettlementType(this.config.data.priceType);
     this.date = this.config.data.date ?? new Date();
-    this.settlement = this.dialogType === 'edit' ? this.config.data.selectedSettlement : undefined;
+    if (this.dialogType === 'copy') {
+      this.settlement = this.copySettlement;
+    } else if (this.dialogType === 'edit') {
+      this.settlement = this.config.data.selectedSettlement;
+    } else {
+      this.settlement = undefined;
+    }
     this.createFormGroup();
     this.loadPageValues();
     this.loadSettlementCategories();
@@ -78,9 +84,14 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
     return !!this.settlement?.seriesId;
   }
 
+  get copySettlement(): Settlement {
+    const settlement: Settlement = this.config.data.selectedSettlement;
+    return { ...settlement, seriesId: null };
+  }
+
   loadPageValues(): void {
     if (this.settlement) {
-      const period = DateUtil.fromYearMonth(this.settlement.period);
+      const period = this.dialogType === 'copy' ? new Date() : DateUtil.fromYearMonth(this.settlement.period);
       this.formGroup.patchValue({
         description: this.settlement.description,
         linkUrl: this.settlement.linkUrl,
@@ -128,7 +139,7 @@ export class SettlementDialogComponent implements OnInit, OnDestroy {
       this.formGroup.markAllAsTouched();
       return;
     }
-    if (this.dialogType === 'add') {
+    if (this.dialogType === 'add' || this.dialogType === 'copy') {
       this.createSettlement(isAddAnother);
     } else if (this.dialogType === 'edit' && this.settlement) {
       this.updateSettlement(this.settlement.id);

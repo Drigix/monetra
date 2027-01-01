@@ -181,6 +181,17 @@
   border-color: var(--uwb-price-save-color) !important;
 }
 
+// Copy
+
+:host ::ng-deep .settlement-action-copy .p-button {
+  color: var(--uwb-price-save-dark-color) !important;
+}
+
+:host ::ng-deep .settlement-action-copy .p-button:hover {
+  background: var(--uwb-price-save-soft) !important;
+  border-color: var(--uwb-price-save-dark-color) !important;
+}
+
 // Delete
 
 :host ::ng-deep .settlement-action-delete .p-button {
