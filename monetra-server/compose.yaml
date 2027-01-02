@@ -1,0 +1,16 @@
+services:
+  monetra-server:
+    build: .
+    image: monetra-server
+    container_name: monetra-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - path: .env
+    environment:
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 0
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
