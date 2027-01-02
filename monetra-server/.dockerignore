@@ -1,0 +1,8 @@
+# Only the files needed for the build are sent to Docker (.env stays out)
+*
+!gradlew
+!build.gradle
+!settings.gradle
+!gradle/
+!src/
+src/test/
